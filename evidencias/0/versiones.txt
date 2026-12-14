@@ -1,0 +1,6 @@
+git version 2.56.0
+Docker version 29.10.1, build 1.fc44
+Docker Compose version 5.8.1
+Google Cloud SDK 594.0.0
+aws-cli/2.43.7 Python/3.14.10 Linux/7.2.15-200.fc44.x86_64 exe/x86_64.fedora.44
+Terraform v1.17.3
