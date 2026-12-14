@@ -1,0 +1,22 @@
+
+# Autor: Omega
+# Fecha 14-12-2026
+# Propósito: Ignorar credenciales, directorios de estado y archivos de variables sensibles en Terraform
+
+# Credenciales y llaves privadas
+*.pem
+
+# Directorio de plugins y módulos de Terraform
+.terraform/
+
+# Archivos de estado y respaldos
+*.tfstate
+*.tfstate.*
+
+# Variables de entorno (ignora todo .tfvars)
+*.tfvars
+!*.tfvars.example
+
+# Variable de entorno reales (secretos)
+.env
+!.env.example
