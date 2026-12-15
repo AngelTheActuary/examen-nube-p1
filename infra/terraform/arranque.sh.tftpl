@@ -1,0 +1,27 @@
+#!/bin/bash
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: arranque de vm-tienda, instala Docker y levanta la tienda
+set -euo pipefail
+exec >> /var/log/arranque.log 2>&1
+echo "== arranque $(date -Is) =="
+export DEBIAN_FRONTEND=noninteractive
+
+if ! command -v docker >/dev/null; then
+  apt-get update
+  apt-get install -y ca-certificates curl git
+  curl -fsSL https://get.docker.com | sh
+fi
+command -v git >/dev/null || apt-get install -y git
+
+if [ -d /opt/tienda/.git ]; then
+  git -C /opt/tienda fetch --depth 1 origin "${repo_ref}"
+  git -C /opt/tienda checkout -f FETCH_HEAD
+else
+  git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/tienda
+fi
+
+echo "PROM_BIND=0.0.0.0" > /opt/tienda/.env
+cd /opt/tienda
+docker compose --profile monitoreo up -d --build
+echo "== fin $(date -Is) =="
