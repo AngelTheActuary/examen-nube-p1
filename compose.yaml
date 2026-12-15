@@ -39,6 +39,47 @@ services:
     networks: [interna]
     profiles: [monitoreo]
 
+  prometheus:
+    <<: *comunes
+    image: prom/prometheus:v3.17.0
+    profiles: [monitoreo]
+    networks: [interna]
+    ports:
+      - "${PROM_BIND:-127.0.0.1}:9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=6h
+      - --web.enable-lifecycle
+    volumes:
+      - ./monitoreo/prometheus:/etc/prometheus:ro
+      - prom-datos:/prometheus
+
+  alertmanager:
+    <<: *comunes
+    image: prom/alertmanager:v0.35.1
+    profiles: [monitoreo]
+    networks: [interna]
+    ports:
+      - "127.0.0.1:9093:9093"
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/tmp/alertmanager
+    volumes:
+      - ./monitoreo/alertmanager:/etc/alertmanager:ro
+
+  blackbox:
+    <<: *comunes
+    image: prom/blackbox-exporter:v0.30.0
+    profiles: [monitoreo]
+    networks: [interna]
+    command:
+      - --config.file=/etc/blackbox/blackbox.yml
+    volumes:
+      - ./monitoreo/blackbox:/etc/blackbox:ro
+
 networks:
   frontal:
   interna:
+
+volumes:
+  prom-datos:
