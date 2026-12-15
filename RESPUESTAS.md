@@ -19,3 +19,41 @@ porque los dos estáb en la misma red interna que crea Docker Compose.
 read_only bloquea el sistema de archivos del contenedor para que nadie ni ningún proceso pueda escribir, borrar o modificar archivos ahí adentro.
 agregaría un tmpfs, que guarda todo en memoria RAM de forma temporal sin quitarle la protección de solo lectura al resto del contenedor.
 
+
+## BLOQUE B. PREGUNTAS.
+
+## B-P1: Tiempo mínimo y máximo para que ServicioCaido dispare (scrape 10 s, evaluación 15 s, for: 1m)
+
+Sumo el mejor y el peor caso de cada parte: esperar el scrape que detecta la caída, esperar la evaluación que pone la alerta en pending, y los 60 s de for.
+
+* Mínimo ≈ 60 s: el servicio cae justo antes de un scrape (0 s) y la evaluación ocurre justo después (0 s). La alerta entra en pending casi al instante y pasa a firing a los 60 s.
+* Máximo ≈ 85 s = 10 + 15 + 60: casi pierdo un scrape (10 s), espero casi toda una evaluación (15 s) y luego corren los 60 s de for. No se suma otra evaluación, porque 60 es múltiplo de 15: la evaluación que cumple el for cae justo a los 60 s después de pending.
+
+## B-P2: ¿Qué controla group_wait, group_interval y repeat_interval?
+
+* group_wait: cuánto espera Alertmanager antes de mandar el primer aviso de un grupo nuevo, para juntar alertas que lleguen casi al mismo tiempo en un solo mensaje.
+* group_interval: cuánto espera para mandar otro aviso cuando una alerta nueva se suma a un grupo que ya avisó.
+* repeat_interval: cada cuánto manda un recordatorio si todo sigue igual (la alerta sigue activa, sin resolverse ni silenciarse).
+
+## B-P3: ¿Para qué sirve Vigilante?
+
+Vigilante es un latido: siempre dispara, así que siempre debe llegar. Si Prometheus o Alertmanager mueren, las alertas reales tampoco llegarían y yo no me enteraría. Si el latido deja de llegar, sé que lo que falló es el sistema de alertas. Lo ideal es que lo vigile un servicio externo, porque un monitoreo caído no puede avisar que está caído.
+
+## B-P4: ¿Por qué la sonda necesita relabel_configs y qué pasa con instance sin la 2ª regla?
+
+En targets de la sonda no hay un servidor que raspar, sino la URL que quiero sondear. Sin relabel, Prometheus intentaría pedir /probe directamente a http://web:8080/salud. Las reglas hacen 3 cosas: (1) pasan la URL como parámetro ?target= a Blackbox, (2) copian la URL a la etiqueta instance y (3) cambian la dirección real de raspado a blackbox:9115. Sin la segunda regla, instance valdría blackbox:9115 en todas las sondas y no sabría cuál URL falló.
+
+## B-P5: Inhibición vs. silencio vs. mute_time_intervals
+
+* Inhibición: automática; una alerta más importante calla a otras relacionadas. Caso: si ServicioCaido dispara, se callan las advertencias del mismo sistema, porque son síntomas de la misma causa.
+* Silencio: manual y temporal, lo creo yo en Alertmanager. Caso: voy a dar mantenimiento a web y lo silencio 15 minutos para que no me avise de fallas provocadas a propósito.
+* mute_time_intervals: por horario o calendario fijo. Caso: callar las advertencias en la madrugada y los fines de semana, cuando nadie está de guardia.
+
+## B-P6: ¿A qué receptores llega una alerta crítica de anfitrión con y sin continue?
+
+* Sin continue: solo llega a critico, porque la ruta de severidad crítica es la primera que coincide y ahí se detiene la búsqueda.
+* Con continue: true: llega a critico y además a infraestructura, porque sigue bajando por las rutas y coincide con sistema="anfitrion". Lo comprobé con amtool config routes test, que respondió critico,infraestructura.
+
+## B-P7: ¿Por qué MetricaAusente usa absent() y no up == 0?
+
+up == 0 solo funciona si la serie existe y vale 0: detecta un servicio caído. absent() detecta que la serie desapareció por completo, por ejemplo si alguien borra el trabajo de prometheus.yml. Es la diferencia entre un sensor que marca 0 y un sensor arrancado de la pared: en el segundo caso no hay ningún 0 que comparar, así que up == 0 nunca se cumpliría.
