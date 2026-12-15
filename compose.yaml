@@ -51,7 +51,7 @@ services:
       - --storage.tsdb.retention.time=6h
       - --web.enable-lifecycle
     volumes:
-      - ./monitoreo/prometheus:/etc/prometheus:ro
+      - ./monitoreo/prometheus:/etc/prometheus:ro,z
       - prom-datos:/prometheus
 
   alertmanager:
@@ -65,7 +65,7 @@ services:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/tmp/alertmanager
     volumes:
-      - ./monitoreo/alertmanager:/etc/alertmanager:ro
+      - ./monitoreo/alertmanager:/etc/alertmanager:ro,z
 
   blackbox:
     <<: *comunes
@@ -75,7 +75,7 @@ services:
     command:
       - --config.file=/etc/blackbox/blackbox.yml
     volumes:
-      - ./monitoreo/blackbox:/etc/blackbox:ro
+      - ./monitoreo/blackbox:/etc/blackbox:ro,z
 
 networks:
   frontal:
