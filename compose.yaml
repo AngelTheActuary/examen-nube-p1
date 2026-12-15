@@ -1,0 +1,43 @@
+name: tienda
+
+services:
+  catalogo:
+    build: ./servicios/catalogo
+    networks: [interna]
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  web:
+    build: ./servicios/web
+    networks: [frontal, interna]
+    ports:
+      - "${WEB_PUERTO:-8080}:8080"
+    environment:
+      CATALOGO_URL: http://catalogo:5000
+    depends_on:
+      catalogo:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  receptor:
+    build: ./servicios/receptor
+    networks: [interna]
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  frontal:
+  interna:
