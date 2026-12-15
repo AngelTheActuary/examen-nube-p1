@@ -1,0 +1,7 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: valores de ejemplo, los reales van en terraform.tfvars
+
+mi_ip_cidr = "203.0.113.7/32"
+correo_alertas = "angelvillegas101@ciencias.unam.mx"
+proyecto = "mi-proyecto-1234"
