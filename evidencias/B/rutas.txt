@@ -1,0 +1,21 @@
+== arbol de rutas ==
+Routing tree:
+.
+└── default-route  receiver: bitacora
+    ├── {severidad="critica"}  continue: true  receiver: critico
+    ├── {alertname="Vigilante"}  receiver: vigilante
+    ├── {sistema="anfitrion"}  receiver: infraestructura
+    │   └── {severidad="advertencia"}  receiver: infraestructura
+    ├── {sistema="monitoreo"}  receiver: plataforma
+    │   └── {severidad="advertencia"}  receiver: plataforma
+    └── {severidad="advertencia"}  receiver: bitacora
+
+
+== severidad=critica sistema=anfitrion ==
+critico,infraestructura
+
+== severidad=advertencia sistema=tienda ==
+bitacora
+
+== alertname=Vigilante ==
+vigilante

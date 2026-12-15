@@ -1,3 +1,16 @@
+time_intervals:
+  - name: fuera-de-horario
+    time_intervals:
+      - weekdays: ["monday:friday"]
+        times:
+          - start_time: "00:00"
+            end_time: "09:00"
+          - start_time: "18:00"
+            end_time: "24:00"
+        location: America/Mexico_City
+      - weekdays: ["saturday", "sunday"]
+        location: America/Mexico_City
+
 route:
   receiver: bitacora
   group_by: [alertname, servicio]
@@ -10,10 +23,31 @@ route:
       receiver: critico
       group_wait: 0s
       repeat_interval: 15m
+      continue: true
     - matchers:
         - alertname="Vigilante"
       receiver: vigilante
       repeat_interval: 5m
+    - matchers:
+        - sistema="anfitrion"
+      receiver: infraestructura
+      group_by: [alertname, instance]
+      routes:
+        - matchers:
+            - severidad="advertencia"
+          mute_time_intervals: [fuera-de-horario]
+    - matchers:
+        - sistema="monitoreo"
+      receiver: plataforma
+      repeat_interval: 30m
+      routes:
+        - matchers:
+            - severidad="advertencia"
+          mute_time_intervals: [fuera-de-horario]
+    - matchers:
+        - severidad="advertencia"
+      receiver: bitacora
+      mute_time_intervals: [fuera-de-horario]
 
 inhibit_rules:
   - source_matchers:
@@ -34,4 +68,12 @@ receivers:
   - name: vigilante
     webhook_configs:
       - url: http://receptor:9000/alerta?canal=vigilante
+        send_resolved: true
+  - name: infraestructura
+    webhook_configs:
+      - url: http://receptor:9000/alerta?canal=infraestructura
+        send_resolved: true
+  - name: plataforma
+    webhook_configs:
+      - url: http://receptor:9000/alerta?canal=plataforma
         send_resolved: true
