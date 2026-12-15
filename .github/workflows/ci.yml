@@ -1,0 +1,121 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: valida configuraciones, construye imagenes y publica en ECR por OIDC
+
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROM_IMG: prom/prometheus:v3.17.0
+  AM_IMG: prom/alertmanager:v0.35.1
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker compose config
+        run: |
+          cp .env.example .env
+          docker compose config -q
+
+      - name: promtool check config
+        run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" --entrypoint promtool "$PROM_IMG" check config /etc/prometheus/prometheus.yml
+
+      - name: promtool check rules
+        run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" --entrypoint sh "$PROM_IMG" -c 'promtool check rules /etc/prometheus/reglas/*.yml'
+
+      - name: promtool test rules
+        run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" -w /etc/prometheus/pruebas --entrypoint promtool "$PROM_IMG" test rules tienda_test.yml
+
+      - name: amtool check-config
+        run: docker run --rm -v "$PWD/monitoreo/alertmanager:/etc/alertmanager:ro" --entrypoint amtool "$AM_IMG" check-config /etc/alertmanager/alertmanager.yml
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+
+      - name: terraform fmt y validate
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+
+  construir:
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [catalogo, web, receptor]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: construir imagen
+        run: docker build -t "${{ matrix.servicio }}:ci" "servicios/${{ matrix.servicio }}"
+
+      - name: arrancar y esperar healthy
+        run: |
+          docker run -d --name prueba "${{ matrix.servicio }}:ci"
+          for i in $(seq 1 30); do
+            estado="$(docker inspect -f '{{.State.Health.Status}}' prueba)"
+            echo "intento $i: $estado"
+            [ "$estado" = healthy ] && exit 0
+            [ "$estado" = unhealthy ] && break
+            sleep 2
+          done
+          docker logs prueba
+          exit 1
+
+  publicar:
+    needs: construir
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: construir, subir y resumir
+        env:
+          REGISTRO: ${{ vars.ECR_REGISTRY }}
+          ETIQUETA: ${{ github.sha }}
+        run: |
+          echo "## Imagenes publicadas" >> "$GITHUB_STEP_SUMMARY"
+          for s in catalogo web; do
+            img="$REGISTRO/tienda/$s:$ETIQUETA"
+            if docker manifest inspect "$img" > /dev/null 2>&1; then
+              echo "$s:$ETIQUETA ya existe; con IMMUTABLE no se sobrescribe" | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            docker build -t "$img" "servicios/$s"
+            docker push "$img"
+            digest="$(docker inspect -f '{{index .RepoDigests 0}}' "$img" | cut -d@ -f2)"
+            echo "- tienda/$s: etiqueta \`$ETIQUETA\`, digest \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+          done
