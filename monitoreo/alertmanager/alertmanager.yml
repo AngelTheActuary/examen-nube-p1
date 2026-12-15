@@ -1,0 +1,37 @@
+route:
+  receiver: bitacora
+  group_by: [alertname, servicio]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+  routes:
+    - matchers:
+        - severidad="critica"
+      receiver: critico
+      group_wait: 0s
+      repeat_interval: 15m
+    - matchers:
+        - alertname="Vigilante"
+      receiver: vigilante
+      repeat_interval: 5m
+
+inhibit_rules:
+  - source_matchers:
+      - alertname="ServicioCaido"
+    target_matchers:
+      - severidad="advertencia"
+    equal: [sistema]
+
+receivers:
+  - name: bitacora
+    webhook_configs:
+      - url: http://receptor:9000/alerta?canal=bitacora
+        send_resolved: true
+  - name: critico
+    webhook_configs:
+      - url: http://receptor:9000/alerta?canal=critico
+        send_resolved: true
+  - name: vigilante
+    webhook_configs:
+      - url: http://receptor:9000/alerta?canal=vigilante
+        send_resolved: true
