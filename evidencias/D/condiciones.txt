@@ -1,0 +1,60 @@
+== prueba 1: mi_ip_cidr = 10.0.0.0/8 ==
+data.google_compute_image.ubuntu: Reading...
+google_service_account.vm: Refreshing state... [id=projects/examen-p1-omega1215/serviceAccounts/sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_monitoring_notification_channel.correo: Refreshing state... [id=projects/examen-p1-omega1215/notificationChannels/8391751453474019362]
+google_compute_network.red: Refreshing state... [id=projects/examen-p1-omega1215/global/networks/red-examen]
+google_project_iam_member.vm["roles/logging.logWriter"]: Refreshing state... [id=examen-p1-omega1215/roles/logging.logWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_project_iam_member.vm["roles/monitoring.metricWriter"]: Refreshing state... [id=examen-p1-omega1215/roles/monitoring.metricWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_monitoring_alert_policy.cpu_alta: Refreshing state... [id=projects/examen-p1-omega1215/alertPolicies/13981430304868761974]
+data.google_compute_image.ubuntu: Read complete after 1s [id=projects/ubuntu-os-cloud/global/images/ubuntu-2404-noble-amd64-v20261210]
+google_compute_subnetwork.subred: Refreshing state... [id=projects/examen-p1-omega1215/regions/us-central1/subnetworks/subred-examen]
+google_compute_instance.vm: Refreshing state... [id=projects/examen-p1-omega1215/zones/us-central1-a/instances/vm-tienda]
+
+Planning failed. Terraform encountered an error while generating this plan.
+
+
+Error: Invalid value for variable
+
+  on variables.tf line 22:
+  22: variable "mi_ip_cidr" {
+    ├────────────────
+    │ var.mi_ip_cidr is "10.0.0.0/8"
+
+mi_ip_cidr debe ser un CIDR valido terminado en /32, por ejemplo
+203.0.113.7/32.
+
+This was checked by the validation rule at variables.tf:26,3-13.
+codigo: 1
+
+== prueba 2: zona de otra region ==
+data.google_compute_image.ubuntu: Reading...
+google_monitoring_notification_channel.correo: Refreshing state... [id=projects/examen-p1-omega1215/notificationChannels/8391751453474019362]
+google_service_account.vm: Refreshing state... [id=projects/examen-p1-omega1215/serviceAccounts/sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_compute_network.red: Refreshing state... [id=projects/examen-p1-omega1215/global/networks/red-examen]
+data.google_compute_image.ubuntu: Read complete after 1s [id=projects/ubuntu-os-cloud/global/images/ubuntu-2404-noble-amd64-v20261210]
+google_monitoring_alert_policy.cpu_alta: Refreshing state... [id=projects/examen-p1-omega1215/alertPolicies/13981430304868761974]
+google_compute_subnetwork.subred: Refreshing state... [id=projects/examen-p1-omega1215/regions/us-central1/subnetworks/subred-examen]
+google_compute_firewall.permitir["web"]: Refreshing state... [id=projects/examen-p1-omega1215/global/firewalls/permitir-web]
+google_compute_firewall.permitir["ssh"]: Refreshing state... [id=projects/examen-p1-omega1215/global/firewalls/permitir-ssh]
+google_compute_firewall.permitir["prometheus"]: Refreshing state... [id=projects/examen-p1-omega1215/global/firewalls/permitir-prometheus]
+google_project_iam_member.vm["roles/logging.logWriter"]: Refreshing state... [id=examen-p1-omega1215/roles/logging.logWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_project_iam_member.vm["roles/monitoring.metricWriter"]: Refreshing state... [id=examen-p1-omega1215/roles/monitoring.metricWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_compute_instance.vm: Refreshing state... [id=projects/examen-p1-omega1215/zones/us-central1-a/instances/vm-tienda]
+
+Changes to Outputs:
+  ~ comando_ssh = "gcloud compute ssh vm-tienda --zone us-central1-a --project examen-p1-omega1215" -> "gcloud compute ssh vm-tienda --zone europe-west1-b --project examen-p1-omega1215"
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+Error: Resource precondition failed
+
+  on computo.tf line 61, in resource "google_compute_instance" "vm":
+  61:       condition     = startswith(var.zona, "${var.region}-")
+    ├────────────────
+    │ var.region is "us-central1"
+    │ var.zona is "europe-west1-b"
+
+La zona europe-west1-b no pertenece a la region us-central1. Usa una zona
+como us-central1-a.
+codigo: 1

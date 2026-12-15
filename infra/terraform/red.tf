@@ -31,3 +31,10 @@ resource "google_compute_firewall" "permitir" {
     ports    = [tostring(each.value)]
   }
 }
+
+check "firewall_cerrado" {
+  assert {
+    condition     = alltrue([for r in google_compute_firewall.permitir : !contains(r.source_ranges, "0.0.0.0/0")])
+    error_message = "Una regla de firewall admite 0.0.0.0/0. Restringe source_ranges a var.mi_ip_cidr."
+  }
+}
