@@ -1,0 +1,59 @@
+groups:
+  - name: tienda
+    interval: 15s
+    rules:
+      - record: servicio:tienda_solicitudes:tasa2m
+        expr: sum by (servicio) (rate(tienda_solicitudes_total[2m]))
+
+      - alert: ServicioCaido
+        expr: up{job="tienda"} == 0
+        for: 1m
+        labels:
+          severidad: critica
+          sistema: tienda
+        annotations:
+          resumen: "Servicio {{ $labels.servicio }} caido"
+          descripcion: "Prometheus no puede leer las metricas de {{ $labels.servicio }} desde hace mas de 1 minuto."
+
+      - alert: SondaWebFalla
+        expr: probe_success{job="sonda"} == 0
+        for: 1m
+        labels:
+          severidad: critica
+          sistema: tienda
+        annotations:
+          resumen: "La sonda externa de {{ $labels.servicio }} falla"
+          descripcion: "Blackbox no obtiene un 200 de {{ $labels.instance }} para el servicio {{ $labels.servicio }}."
+
+      - alert: DependenciaCaida
+        expr: tienda_dependencia_arriba == 0
+        for: 30s
+        labels:
+          severidad: advertencia
+          sistema: tienda
+        annotations:
+          resumen: "{{ $labels.servicio }} no alcanza al catalogo"
+          descripcion: "La ultima consulta de {{ $labels.servicio }} al catalogo fallo."
+
+      - alert: TasaDeErroresAlta
+        expr: |
+          sum by (servicio) (rate(tienda_solicitudes_total{codigo=~"5.."}[2m]))
+            /
+          sum by (servicio) (rate(tienda_solicitudes_total[2m]))
+            > 0.05
+        for: 2m
+        labels:
+          severidad: advertencia
+          sistema: tienda
+        annotations:
+          resumen: "Errores altos en {{ $labels.servicio }}"
+          descripcion: "{{ $labels.servicio }} responde 5xx en {{ $value | humanizePercentage }} de las solicitudes."
+
+      - alert: Vigilante
+        expr: vector(1)
+        labels:
+          severidad: ninguna
+          sistema: tienda
+        annotations:
+          resumen: "Latido del sistema de alertas"
+          descripcion: "Siempre activa: si deja de llegar, el sistema de alertas de {{ $labels.servicio }} esta roto."
