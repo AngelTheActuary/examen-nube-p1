@@ -1,0 +1,3 @@
+Vigilante estado=active inhibida_por=[]
+DependenciaCaida estado=suppressed inhibida_por=["f9d477fd4db26b28"]
+ServicioCaido estado=active inhibida_por=[]

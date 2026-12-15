@@ -1,0 +1,29 @@
+ Container tienda-prometheus-run-dcfe7e3b2333 Creating 
+ Container tienda-prometheus-run-dcfe7e3b2333 Created 
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/reglas/tienda.yml
+  SUCCESS: 6 rules found
+
+ Container tienda-prometheus-run-ae9c90a232a7 Creating 
+ Container tienda-prometheus-run-ae9c90a232a7 Created 
+Checking /etc/prometheus/reglas/tienda.yml
+  SUCCESS: 6 rules found
+
+ Container tienda-prometheus-run-955bd3e1f284 Creating 
+ Container tienda-prometheus-run-955bd3e1f284 Created 
+Processing test file: /etc/prometheus/pruebas/tienda_test.yml
+  SUCCESS
+
+ Container tienda-alertmanager-run-8b11a7d56e8b Creating 
+ Container tienda-alertmanager-run-8b11a7d56e8b Created 
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 1 inhibit rules
+ - 3 receivers
+ - 0 templates
+

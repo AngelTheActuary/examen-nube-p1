@@ -8,7 +8,7 @@ from urllib.request import urlopen
 PUERTO=int(os.environ.get("PORT","8080"))
 CATALOGO = os.environ.get("CATALOGO_URL", "http://catalogo:5000")
 SOLICITUDES={}
-DEPENDENCIA_ARRIBA = 0
+DEPENDENCIA_ARRIBA = float("nan")
 
 def contar(codigo):
 	SOLICITUDES[codigo]=SOLICITUDES.get(codigo,0) + 1

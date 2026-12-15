@@ -1,0 +1,4 @@
+prometheus localhost:9090 up
+sonda http://web:8080/salud up
+tienda web:8080 up
+tienda catalogo:5000 up
