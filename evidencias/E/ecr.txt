@@ -1,0 +1,44 @@
+{
+    "repositories": [
+        {
+            "repositoryArn": "arn:aws:ecr:us-east-2:<cuenta>:repository/tienda/catalogo",
+            "registryId": "<cuenta>",
+            "repositoryName": "tienda/catalogo",
+            "repositoryUri": "<cuenta>.dkr.ecr.us-east-2.amazonaws.com/tienda/catalogo",
+            "createdAt": "2026-12-15T17:31:43.317000-06:00",
+            "imageTagMutability": "IMMUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        },
+        {
+            "repositoryArn": "arn:aws:ecr:us-east-2:<cuenta>:repository/tienda/web",
+            "registryId": "<cuenta>",
+            "repositoryName": "tienda/web",
+            "repositoryUri": "<cuenta>.dkr.ecr.us-east-2.amazonaws.com/tienda/web",
+            "createdAt": "2026-12-15T17:31:47.213000-06:00",
+            "imageTagMutability": "IMMUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": true
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        }
+    ]
+}
+{
+    "registryId": "<cuenta>",
+    "repositoryName": "tienda/catalogo",
+    "lifecyclePolicyText": "{\"rules\":[{\"rulePriority\":1,\"description\":\"Borrar imagenes sin etiqueta con mas de 1 dia\",\"selection\":{\"tagStatus\":\"untagged\",\"countType\":\"sinceImagePushed\",\"countUnit\":\"days\",\"countNumber\":1},\"action\":{\"type\":\"expire\"}},{\"rulePriority\":2,\"description\":\"Conservar solo las 5 imagenes mas recientes\",\"selection\":{\"tagStatus\":\"any\",\"countType\":\"imageCountMoreThan\",\"countNumber\":5},\"action\":{\"type\":\"expire\"}}]}",
+    "lastEvaluatedAt": "1969-12-31T18:00:00-06:00"
+}
+{
+    "registryId": "<cuenta>",
+    "repositoryName": "tienda/web",
+    "lifecyclePolicyText": "{\"rules\":[{\"rulePriority\":1,\"description\":\"Borrar imagenes sin etiqueta con mas de 1 dia\",\"selection\":{\"tagStatus\":\"untagged\",\"countType\":\"sinceImagePushed\",\"countUnit\":\"days\",\"countNumber\":1},\"action\":{\"type\":\"expire\"}},{\"rulePriority\":2,\"description\":\"Conservar solo las 5 imagenes mas recientes\",\"selection\":{\"tagStatus\":\"any\",\"countType\":\"imageCountMoreThan\",\"countNumber\":5},\"action\":{\"type\":\"expire\"}}]}",
+    "lastEvaluatedAt": "1969-12-31T18:00:00-06:00"
+}

@@ -1,0 +1,6 @@
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : examen                   : manual           : --profile
+access_key : ****************BZS7     : login            : 
+secret_key : ****************ZhAU     : login            : 
+region     : us-east-2                : config-file      : ~/.aws/config
+arn:aws:sts::<cuenta>:assumed-role/AccountFullAccessRole/b478c428-1061-704b-7598-47532fd6297f
