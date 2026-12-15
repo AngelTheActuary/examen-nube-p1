@@ -5,28 +5,21 @@ services:
     cap_drop:
       - ALL
     cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
     mem_limit: "134217728"
     networks:
       interna: null
     read_only: true
     security_opt:
       - no-new-privileges:true
+    tmpfs:
+      - /tmp
     build:
       context: /home/the_actuary/examen-nube-p1/servicios/catalogo
-      dockerfile: Dockerfile
-  receptor:
-    restart: unless-stopped
-    cap_drop:
-      - ALL
-    cpus: 0.5
-    mem_limit: "134217728"
-    networks:
-      interna: null
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    build:
-      context: /home/the_actuary/examen-nube-p1/servicios/receptor
       dockerfile: Dockerfile
   web:
     restart: unless-stopped
@@ -35,6 +28,11 @@ services:
     cpus: 0.5
     environment:
       CATALOGO_URL: http://catalogo:5000
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
     mem_limit: "134217728"
     networks:
       frontal: null
@@ -42,6 +40,8 @@ services:
     read_only: true
     security_opt:
       - no-new-privileges:true
+    tmpfs:
+      - /tmp
     build:
       context: /home/the_actuary/examen-nube-p1/servicios/web
       dockerfile: Dockerfile
@@ -59,3 +59,19 @@ networks:
     name: tienda_frontal
   interna:
     name: tienda_interna
+x-comunes:
+  cap_drop:
+    - ALL
+  cpus: 0.5
+  logging:
+    driver: json-file
+    options:
+      max-file: "3"
+      max-size: 5m
+  mem_limit: 128m
+  read_only: true
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp

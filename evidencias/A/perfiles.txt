@@ -1,0 +1,7 @@
+== sin perfil ==
+catalogo
+web
+== con perfil monitoreo ==
+receptor
+catalogo
+web
