@@ -1,0 +1,14 @@
+NAME      IS_ACTIVE  ACCOUNT                 PROJECT                         COMPUTE_DEFAULT_ZONE  COMPUTE_DEFAULT_REGION
+default   False      <tu-cuenta>  project-c5659337-d9d8-412c-b20
+examen    True       <tu-cuenta>  examen-p1-omega1215             us-central1-a         us-central1
+practica  False      <tu-cuenta>  project-c5659337-d9d8-412c-b20                        us-central1
+
+[compute]
+region = us-central1
+zone = us-central1-a
+[core]
+account = <tu-cuenta>
+disable_usage_reporting = True
+project = examen-p1-omega1215
+
+Your active configuration is: [examen]

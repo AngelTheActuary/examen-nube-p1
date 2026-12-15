@@ -1,0 +1,7 @@
+labels:
+  examen: p1
+location: US-CENTRAL1
+name: examen-p1-omega1215-tfstate
+public_access_prevention: enforced
+uniform_bucket_level_access: true
+versioning_enabled: true

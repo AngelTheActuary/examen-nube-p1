@@ -1,0 +1,24 @@
+{
+  "lifecycle_config": {
+    "rule": [
+      {
+        "action": {
+          "type": "Delete"
+        },
+        "condition": {
+          "isLive": false,
+          "numNewerVersions": 5
+        }
+      },
+      {
+        "action": {
+          "type": "Delete"
+        },
+        "condition": {
+          "daysSinceNoncurrentTime": 7,
+          "isLive": false
+        }
+      }
+    ]
+  }
+}

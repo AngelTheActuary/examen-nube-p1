@@ -1,0 +1,23 @@
+is_active: false
+name: auditor
+properties:
+  auth:
+    impersonate_service_account: sa-auditor@examen-p1-omega1215.iam.gserviceaccount.com
+  compute:
+    region: us-central1
+    zone: us-central1-a
+  core:
+    account: <tu-cuenta>
+    project: examen-p1-omega1215
+
+== listar redes (debe funcionar) ==
+WARNING: This command is using service account impersonation. All API calls will be executed as [sa-auditor@examen-p1-omega1215.iam.gserviceaccount.com].
+NAME        SUBNET_MODE  BGP_ROUTING_MODE  IPV4_RANGE  GATEWAY_IPV4  INTERNAL_IPV6_RANGE
+default     AUTO         REGIONAL
+red-examen  CUSTOM       REGIONAL
+
+== crear red (debe fallar) ==
+WARNING: This command is using service account impersonation. All API calls will be executed as [sa-auditor@examen-p1-omega1215.iam.gserviceaccount.com].
+ERROR: (gcloud.compute.networks.create) Could not fetch resource:
+ - Required 'compute.networks.create' permission for 'projects/examen-p1-omega1215/global/networks/red-prohibida'
+
