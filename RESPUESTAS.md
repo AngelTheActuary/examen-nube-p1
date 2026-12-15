@@ -57,3 +57,24 @@ En targets de la sonda no hay un servidor que raspar, sino la URL que quiero son
 ## B-P7: ¿Por qué MetricaAusente usa absent() y no up == 0?
 
 up == 0 solo funciona si la serie existe y vale 0: detecta un servicio caído. absent() detecta que la serie desapareció por completo, por ejemplo si alguien borra el trabajo de prometheus.yml. Es la diferencia entre un sensor que marca 0 y un sensor arrancado de la pared: en el segundo caso no hay ningún 0 que comparar, así que up == 0 nunca se cumpliría.
+
+## BLOQUE C. PREGUNTAS.
+
+### C-P1. ¿Cómo ejecutas un solo comando con otra configuración sin cambiar la activa? Da dos formas.
+
+1. Con la bandera --configuratio= al final del comando, por ejemplo: gcloud compute networks list --configuration=auditor
+
+2. Con la variable CLOUDSDK_ACTIVE_CONFIG_NAME= delante del comando.
+Ejemplo: CLOUDSDK_ACTIVE_CONFIG_NAME=auditor gcloud compute networks list
+
+### C-P2. ¿Por qué el estado de Terraform va en un bucket con versionado y no en tu computadora?
+
+Por que ese archivo guarda los recursos que existen y cómo se conectan ya que si sucede algún suceso mano estando en mi computadora como que se borrar, corrompiera o alguien del equipo necesitara trabajar se perdería el control de lo que ya se creó.
+
+### C-P3. ¿Qué ventaja tiene suplantar una cuenta de servicio frente a descargar su archivo de llave?
+
+Suplantar es más seguro porque no queda ningún archivo con una clave privada en mi computadora que se pueda filtrar o subir por error al repositorio
+
+### C-P4. ¿Por qué las reglas de ciclo de vida del bucket de estado solo deben tocar versiones no vigentes?
+
+Las reglas solo deben tocar versiones no vigentes para no borrar el estado vigente, ya que si se boorrará el estado vigente, Terraform puede olvidar qué recursos creó y podría volver a recrear las cosas, ademáß que las versiones viejas pueden servir como respaldo
