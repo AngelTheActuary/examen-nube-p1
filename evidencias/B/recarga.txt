@@ -1,0 +1,11 @@
+== ANTES ==
+ultima_recarga=1797320544.8128068
+arranque_contenedor=2026-12-15T06:51:10.366792258Z
+
+== CAMBIO ==
+            > 0.03
+
+== DESPUES ==
+ultima_recarga=1797320564.923269
+arranque_contenedor=2026-12-15T06:51:10.366792258Z
+recarga_exitosa=1

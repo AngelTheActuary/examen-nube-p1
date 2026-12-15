@@ -40,7 +40,7 @@ groups:
           sum by (servicio) (rate(tienda_solicitudes_total{codigo=~"5.."}[2m]))
             /
           sum by (servicio) (rate(tienda_solicitudes_total[2m]))
-            > 0.05
+            > 0.03
         for: 2m
         labels:
           severidad: advertencia
