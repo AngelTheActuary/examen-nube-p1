@@ -1,0 +1,12 @@
+== Prometheus ==
+ServicioCaido catalogo pending desde=2026-12-15T07:46:35.867215979Z
+DependenciaCaida web firing desde=2026-12-15T07:46:35.867215979Z
+TasaDeErroresAlta web pending desde=2026-12-15T07:46:35.867215979Z
+Vigilante null firing desde=2026-12-15T06:51:20.867215979Z
+
+== Alertmanager ==
+Vigilante estado=active silenciada_por=[] inhibida_por=[]
+DependenciaCaida estado=suppressed silenciada_por=["c5329440-cbaa-4204-8c08-9e6eb499e946"] inhibida_por=[]
+
+== Silencio expirado a mano ==
+c5329440-cbaa-4204-8c08-9e6eb499e946  servicio="web"  2026-12-15 07:47:36 UTC  the_actuary  mantenimiento examen  
