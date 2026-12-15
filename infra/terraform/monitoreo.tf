@@ -1,6 +1,6 @@
 # Autor: OMEGA
 # Fecha: 2026-12-15
-# Proposito: canal de correo y politica de CPU alta
+# Proposito: canal de correo y politicas de CPU alta y de ausencia de datos
 
 resource "google_monitoring_notification_channel" "correo" {
   display_name = "Correo del vigilante"
@@ -13,6 +13,9 @@ resource "google_monitoring_notification_channel" "correo" {
 resource "google_monitoring_alert_policy" "cpu_alta" {
   display_name          = "CPU alta en vm-tienda"
   combiner              = "OR"
+  enabled               = var.alertas_activas
+  severity              = "WARNING"
+  user_labels           = { sistema = local.prefijo, examen = "p1" }
   notification_channels = [google_monitoring_notification_channel.correo.id]
 
   conditions {
@@ -41,6 +44,37 @@ resource "google_monitoring_alert_policy" "cpu_alta" {
       2. Revisa `sudo tail -50 /var/log/arranque.log` por si un arranque quedó en bucle.
       3. Revisa en Prometheus (puerto 9090) si el tráfico subió.
       4. Si no se explica en 30 min, apaga la VM con `gcloud compute instances stop vm-tienda`.
+    MD
+  }
+}
+
+resource "google_monitoring_alert_policy" "sin_datos" {
+  display_name          = "vm-tienda sin datos"
+  combiner              = "OR"
+  enabled               = var.alertas_activas
+  severity              = "CRITICAL"
+  user_labels           = { sistema = local.prefijo, examen = "p1" }
+  notification_channels = [google_monitoring_notification_channel.correo.id]
+
+  conditions {
+    display_name = "vm-tienda dejo de reportar CPU"
+    condition_absent {
+      filter   = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\" AND metric.labels.instance_name = \"vm-tienda\""
+      duration = "300s"
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_MEAN"
+      }
+    }
+  }
+
+  documentation {
+    mime_type = "text/markdown"
+    content   = <<-MD
+      ## vm-tienda dejo de reportar metricas
+      1. Revisa si la VM esta encendida: `gcloud compute instances list`.
+      2. Si esta encendida, entra por SSH y revisa la carga y el agente.
+      3. Si se apago sola, revisa la consola serie y recreala con Terraform.
     MD
   }
 }

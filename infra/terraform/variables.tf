@@ -60,3 +60,9 @@ variable "puertos" {
     prometheus = 9090
   }
 }
+
+variable "alertas_activas" {
+  type        = bool
+  description = "Interruptor que enciende o apaga las dos politicas de alerta"
+  default     = true
+}

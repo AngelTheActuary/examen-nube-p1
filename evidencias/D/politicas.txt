@@ -1,0 +1,56 @@
+== politicas en el estado ==
+google_monitoring_alert_policy.cpu_alta
+google_monitoring_alert_policy.sin_datos
+
+== detalle de la politica de ausencia ==
+# google_monitoring_alert_policy.sin_datos:
+resource "google_monitoring_alert_policy" "sin_datos" {
+    combiner              = "OR"
+    creation_record       = [
+        {
+            mutate_time = "2026-12-15T23:03:44.234938437Z"
+            mutated_by  = "teenohms1001@gmail.com"
+        },
+    ]
+    deletion_policy       = "DELETE"
+    display_name          = "vm-tienda sin datos"
+    enabled               = true
+    id                    = "projects/examen-p1-omega1215/alertPolicies/9323469424034546777"
+    name                  = "projects/examen-p1-omega1215/alertPolicies/9323469424034546777"
+    notification_channels = [
+        "projects/examen-p1-omega1215/notificationChannels/8391751453474019362",
+    ]
+    project               = "examen-p1-omega1215"
+    severity              = "CRITICAL"
+    user_labels           = {
+        "examen"  = "p1"
+        "sistema" = "tienda"
+    }
+
+    conditions {
+        display_name = "vm-tienda dejo de reportar CPU"
+        name         = "projects/examen-p1-omega1215/alertPolicies/9323469424034546777/conditions/9323469424034546512"
+
+        condition_absent {
+            duration = "300s"
+            filter   = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\" AND metric.labels.instance_name = \"vm-tienda\""
+
+            aggregations {
+                alignment_period     = "60s"
+                cross_series_reducer = null
+                per_series_aligner   = "ALIGN_MEAN"
+            }
+        }
+    }
+
+    documentation {
+        content   = <<-EOT
+            ## vm-tienda dejo de reportar metricas
+            1. Revisa si la VM esta encendida: `gcloud compute instances list`.
+            2. Si esta encendida, entra por SSH y revisa la carga y el agente.
+            3. Si se apago sola, revisa la consola serie y recreala con Terraform.
+        EOT
+        mime_type = "text/markdown"
+        subject   = null
+    }
+}
