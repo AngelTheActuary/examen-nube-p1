@@ -1,0 +1,4 @@
+NAME                IMAGE             COMMAND              SERVICE    CREATED         STATUS                   PORTS
+tienda-catalogo-1   tienda-catalogo   "python -u app.py"   catalogo   3 minutes ago   Up 3 minutes (healthy)   5000/tcp
+tienda-receptor-1   tienda-receptor   "python -u app.py"   receptor   3 minutes ago   Up 3 minutes (healthy)   9000/tcp
+tienda-web-1        tienda-web        "python -u app.py"   web        3 minutes ago   Up 3 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp

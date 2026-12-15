@@ -34,6 +34,7 @@ class Web(BaseHTTPRequestHandler):
 		self.wfile.write(datos)
 
 	def do_GET(self):
+		global DEPENDENCIA_ARRIBA
 		if self.path == "/salud":
 			self.responder(200,"ok")
 		elif self.path == "/metrics":

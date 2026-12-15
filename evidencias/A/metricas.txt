@@ -1,0 +1,6 @@
+# HELP tienda_solicitudes_total Solicitudes respondidas por código HTTP.
+# TYPE tienda_solicitudes_total counter
+tienda_solicitudes_total{codigo="200"} 11
+# HELP tienda_dependencia_arriba 1 si la ultima consulta al catalógo funcionó
+# TYPE tienda_dependencia_arriba gauge
+tienda_dependencia_arriba 0

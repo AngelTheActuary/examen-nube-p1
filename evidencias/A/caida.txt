@@ -1,0 +1,9 @@
+HTTP/1.0 502 Bad Gateway
+Server: BaseHTTP/0.6 Python/3.12.12
+Date: Tue, 15 Dec 2026 02:16:49 GMT
+Content-Type: text/plain; charset=utf-8
+
+catalogo no disponible
+# HELP tienda_dependencia_arriba 1 si la ultima consulta al catalógo funcionó
+# TYPE tienda_dependencia_arriba gauge
+tienda_dependencia_arriba 0

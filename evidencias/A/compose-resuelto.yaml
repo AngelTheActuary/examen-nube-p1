@@ -1,0 +1,61 @@
+name: tienda
+services:
+  catalogo:
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    build:
+      context: /home/the_actuary/examen-nube-p1/servicios/catalogo
+      dockerfile: Dockerfile
+  receptor:
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    build:
+      context: /home/the_actuary/examen-nube-p1/servicios/receptor
+      dockerfile: Dockerfile
+  web:
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    environment:
+      CATALOGO_URL: http://catalogo:5000
+    mem_limit: "134217728"
+    networks:
+      frontal: null
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    build:
+      context: /home/the_actuary/examen-nube-p1/servicios/web
+      dockerfile: Dockerfile
+    depends_on:
+      catalogo:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 8080
+        published: "8080"
+        protocol: tcp
+networks:
+  frontal:
+    name: tienda_frontal
+  interna:
+    name: tienda_interna

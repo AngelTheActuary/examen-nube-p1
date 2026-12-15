@@ -1,0 +1,3 @@
+/tienda-catalogo-1 usuario=10001
+/tienda-receptor-1 usuario=10001
+/tienda-web-1 usuario=10001
