@@ -1,0 +1,51 @@
+groups:
+  - name: plataforma
+    rules:
+      - alert: ConfiguracionNoRecargada
+        expr: prometheus_config_last_reload_successful == 0
+        for: 1m
+        labels:
+          severidad: critica
+          sistema: monitoreo
+        annotations:
+          resumen: "Prometheus no pudo recargar su configuracion"
+          descripcion: "La ultima recarga fallo; sigue corriendo la configuracion anterior."
+
+      - alert: ReglasConErrores
+        expr: increase(prometheus_rule_evaluation_failures_total[5m]) > 0
+        labels:
+          severidad: critica
+          sistema: monitoreo
+        annotations:
+          resumen: "Fallos al evaluar reglas"
+          descripcion: "El grupo {{ $labels.rule_group }} tuvo {{ $value | printf \"%.0f\" }} fallos en 5 minutos."
+
+      - alert: SinAlertmanager
+        expr: prometheus_notifications_alertmanagers_discovered < 1
+        for: 2m
+        labels:
+          severidad: critica
+          sistema: monitoreo
+        annotations:
+          resumen: "Prometheus no tiene Alertmanager"
+          descripcion: "Las alertas se evaluan pero no se entregan a nadie."
+
+      - alert: MetricaAusente
+        expr: absent(up{job="tienda", servicio="web"})
+        for: 1m
+        labels:
+          severidad: critica
+          sistema: monitoreo
+        annotations:
+          resumen: "La serie up de web desaparecio"
+          descripcion: "Prometheus ya no tiene datos de web: no esta caido, esta ausente."
+
+      - alert: SondeoLento
+        expr: probe_duration_seconds > 1
+        for: 2m
+        labels:
+          severidad: advertencia
+          sistema: monitoreo
+        annotations:
+          resumen: "Sondeo lento a {{ $labels.instance }}"
+          descripcion: "El sondeo tarda {{ $value | printf \"%.2f\" }} s."

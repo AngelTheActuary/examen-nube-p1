@@ -1,5 +1,6 @@
 rule_files:
   - ../reglas/tienda.yml
+  - ../reglas/plataforma.yml
 
 evaluation_interval: 15s
 
@@ -56,3 +57,24 @@ tests:
             exp_annotations:
               resumen: "Errores altos en web"
               descripcion: "web responde 5xx en 20% de las solicitudes."
+
+  # MetricaAusente: solo existe catalogo, la serie de web no existe
+  - interval: 15s
+    input_series:
+      - series: 'up{job="tienda", instance="catalogo:5000", servicio="catalogo"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: MetricaAusente
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: MetricaAusente
+        exp_alerts:
+          - exp_labels:
+              job: tienda
+              servicio: web
+              severidad: critica
+              sistema: monitoreo
+            exp_annotations:
+              resumen: "La serie up de web desaparecio"
+              descripcion: "Prometheus ya no tiene datos de web: no esta caido, esta ausente."
