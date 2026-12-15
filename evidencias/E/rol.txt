@@ -1,0 +1,37 @@
+{
+    "Role": {
+        "Path": "/",
+        "RoleName": "rol-github-ecr",
+        "RoleId": "AROAZGHH4OGHYVCS652XD",
+        "Arn": "arn:aws:iam::<cuenta>:role/rol-github-ecr",
+        "CreateDate": "2026-12-15T23:41:09+00:00",
+        "AssumeRolePolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": {
+                        "Federated": "arn:aws:iam::<cuenta>:oidc-provider/token.actions.githubusercontent.com"
+                    },
+                    "Action": "sts:AssumeRoleWithWebIdentity",
+                    "Condition": {
+                        "StringEquals": {
+                            "token.actions.githubusercontent.com:sub": "repo:AngelTheActuary/examen-nube-p1:ref:refs/heads/main",
+                            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+                        }
+                    }
+                }
+            ]
+        },
+        "Description": "GitHub Actions sube imagenes a ECR por OIDC",
+        "MaxSessionDuration": 3600,
+        "MaxSigninSessionDuration": 3600,
+        "Tags": [
+            {
+                "Key": "examen",
+                "Value": "p1"
+            }
+        ],
+        "RoleLastUsed": {}
+    }
+}
