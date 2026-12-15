@@ -1,0 +1,32 @@
+groups:
+  - name: anfitrion
+    rules:
+      - alert: DiscoCasiLleno
+        expr: node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} < 0.15
+        for: 5m
+        labels:
+          severidad: critica
+          sistema: anfitrion
+        annotations:
+          resumen: "Disco raiz casi lleno"
+          descripcion: "Queda {{ $value | humanizePercentage }} libre en /."
+
+      - alert: MemoriaBaja
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 2m
+        labels:
+          severidad: advertencia
+          sistema: anfitrion
+        annotations:
+          resumen: "Memoria disponible baja"
+          descripcion: "Queda {{ $value | humanizePercentage }} de memoria disponible."
+
+      - alert: CargaAlta
+        expr: node_load1 / on(instance, job) count by (instance, job) (node_cpu_seconds_total{mode="idle"}) > 1.5
+        for: 5m
+        labels:
+          severidad: advertencia
+          sistema: anfitrion
+        annotations:
+          resumen: "Carga alta en el anfitrion"
+          descripcion: "Carga de 1 minuto por CPU: {{ $value | printf \"%.2f\" }}."

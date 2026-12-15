@@ -77,6 +77,23 @@ services:
     volumes:
       - ./monitoreo/blackbox:/etc/blackbox:ro,z
 
+  node-exporter:
+    <<: *comunes
+    image: prom/node-exporter:v1.13.1
+    profiles: [monitoreo]
+    networks: [interna]
+    pid: host
+    security_opt:
+      - label=disable
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host/root
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+
 networks:
   frontal:
   interna:

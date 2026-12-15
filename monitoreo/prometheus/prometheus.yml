@@ -43,3 +43,9 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: blackbox:9115
+
+
+  - job_name: nodo
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["node-exporter:9100"]

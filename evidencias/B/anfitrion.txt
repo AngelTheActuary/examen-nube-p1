@@ -1,0 +1,4 @@
+disco_libre=0.8370873474225764
+memoria_disponible=0.45150322903320295
+carga_por_cpu=0.3025
+cpus=8
