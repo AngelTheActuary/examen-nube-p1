@@ -1,5 +1,7 @@
 import json
 import os
+import signal
+import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
 
@@ -37,4 +39,14 @@ class Receptor(BaseHTTPRequestHandler):
         self.responder(200, "recibido")
 
 
-HTTPServer(("0.0.0.0", PUERTO), Receptor).serve_forever()
+servidor = HTTPServer(("0.0.0.0", PUERTO), Receptor)
+
+
+def apagar(senal, marco):
+	threading.Thread(target=servidor.shutdown).start()
+
+
+signal.signal(signal.SIGTERM, apagar)
+servidor.serve_forever()
+servidor.server_close()
+print("apagado ordenado", flush=True)

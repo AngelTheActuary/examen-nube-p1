@@ -1,0 +1,5 @@
+ Container tienda-web-1 Stopping 
+ Container tienda-web-1 Stopped 
+tiempo=0.81 s
+codigo_salida=0
+web-1  | apagado ordenado

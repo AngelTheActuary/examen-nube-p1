@@ -1,5 +1,7 @@
 import json
 import os
+import signal
+import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.request import urlopen
 
@@ -56,4 +58,14 @@ class Web(BaseHTTPRequestHandler):
 			contar(404)
 			self.responder(404, "no encontrado")
 
-HTTPServer(("0.0.0.0", PUERTO), Web).serve_forever()
+servidor = HTTPServer(("0.0.0.0", PUERTO), Web)
+
+
+def apagar(senal, marco):
+	threading.Thread(target=servidor.shutdown).start()
+
+
+signal.signal(signal.SIGTERM, apagar)
+servidor.serve_forever()
+servidor.server_close()
+print("apagado ordenado", flush=True)

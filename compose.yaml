@@ -2,6 +2,7 @@ name: tienda
 
 x-comunes: &comunes
   restart: unless-stopped
+  stop_grace_period: 10s
   mem_limit: 128m
   cpus: 0.5
   read_only: true

@@ -1,5 +1,7 @@
 import json
 import os
+import signal
+import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 PUERTO=int(os.environ.get("PORT","5000"))
@@ -41,4 +43,14 @@ class Catalogo(BaseHTTPRequestHandler):
 			contar(404)
 			self.responder(404, "no encontrado")
 
-HTTPServer(("0.0.0.0", PUERTO), Catalogo).serve_forever()
+servidor = HTTPServer(("0.0.0.0", PUERTO), Catalogo)
+
+
+def apagar(senal, marco):
+	threading.Thread(target=servidor.shutdown).start()
+
+
+signal.signal(signal.SIGTERM, apagar)
+servidor.serve_forever()
+servidor.server_close()
+print("apagado ordenado", flush=True)
