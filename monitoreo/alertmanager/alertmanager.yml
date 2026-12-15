@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: rutas y receptores de Alertmanager
 time_intervals:
   - name: fuera-de-horario
     time_intervals:

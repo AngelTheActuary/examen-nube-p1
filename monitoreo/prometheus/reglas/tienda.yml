@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: reglas de alerta de la tienda
 groups:
   - name: tienda
     interval: 15s

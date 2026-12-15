@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: reglas de alerta del anfitrion
 groups:
   - name: anfitrion
     rules:

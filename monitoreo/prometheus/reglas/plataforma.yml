@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: reglas que vigilan al propio monitoreo
 groups:
   - name: plataforma
     rules:

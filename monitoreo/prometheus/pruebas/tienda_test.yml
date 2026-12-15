@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: pruebas unitarias de las reglas de la tienda
 rule_files:
   - ../reglas/tienda.yml
   - ../reglas/plataforma.yml

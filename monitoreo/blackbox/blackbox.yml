@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: modulos de sondeo de blackbox exporter
 modules:
   http_2xx:
     prober: http
