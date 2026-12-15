@@ -1,0 +1,58 @@
+rule_files:
+  - ../reglas/tienda.yml
+
+evaluation_interval: 15s
+
+tests:
+  # ServicioCaido: catalogo caido desde t=0
+  - interval: 15s
+    input_series:
+      - series: 'up{job="tienda", instance="catalogo:5000", servicio="catalogo"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: ServicioCaido
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: ServicioCaido
+        exp_alerts:
+          - exp_labels:
+              job: tienda
+              instance: catalogo:5000
+              servicio: catalogo
+              severidad: critica
+              sistema: tienda
+            exp_annotations:
+              resumen: "Servicio catalogo caido"
+              descripcion: "Prometheus no puede leer las metricas de catalogo desde hace mas de 1 minuto."
+
+  # TasaDeErroresAlta con 1 % de errores: no dispara
+  - interval: 1m
+    input_series:
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="200"}'
+        values: '0+99x10'
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="502"}'
+        values: '0+1x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: TasaDeErroresAlta
+        exp_alerts: []
+
+  # TasaDeErroresAlta con 20 % de errores: dispara
+  - interval: 1m
+    input_series:
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="200"}'
+        values: '0+80x10'
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="502"}'
+        values: '0+20x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: TasaDeErroresAlta
+        exp_alerts:
+          - exp_labels:
+              servicio: web
+              severidad: advertencia
+              sistema: tienda
+            exp_annotations:
+              resumen: "Errores altos en web"
+              descripcion: "web responde 5xx en 20% de las solicitudes."
