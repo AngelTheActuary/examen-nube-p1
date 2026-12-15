@@ -1,0 +1,4 @@
+comando_ssh = "gcloud compute ssh vm-tienda --zone us-central1-a --project examen-p1-omega1215"
+ip_publica = "136.71.49.41"
+url_prometheus = "http://136.71.49.41:9090"
+url_web = "http://136.71.49.41:8080"

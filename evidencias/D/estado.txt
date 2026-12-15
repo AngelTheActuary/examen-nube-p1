@@ -1,0 +1,12 @@
+data.google_compute_image.ubuntu
+google_compute_firewall.permitir["prometheus"]
+google_compute_firewall.permitir["ssh"]
+google_compute_firewall.permitir["web"]
+google_compute_instance.vm
+google_compute_network.red
+google_compute_subnetwork.subred
+google_monitoring_alert_policy.cpu_alta
+google_monitoring_notification_channel.correo
+google_project_iam_member.vm["roles/logging.logWriter"]
+google_project_iam_member.vm["roles/monitoring.metricWriter"]
+google_service_account.vm

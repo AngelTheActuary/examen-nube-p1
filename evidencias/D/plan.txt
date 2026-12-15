@@ -1,0 +1,12 @@
+  # google_compute_firewall.permitir["prometheus"] will be created
+  # google_compute_firewall.permitir["ssh"] will be created
+  # google_compute_firewall.permitir["web"] will be created
+  # google_compute_instance.vm will be created
+  # google_compute_network.red will be imported
+  # google_compute_subnetwork.subred will be created
+  # google_monitoring_alert_policy.cpu_alta will be created
+  # google_monitoring_notification_channel.correo will be created
+  # google_project_iam_member.vm["roles/logging.logWriter"] will be created
+  # google_project_iam_member.vm["roles/monitoring.metricWriter"] will be created
+  # google_service_account.vm will be created
+Plan: 1 to import, 10 to add, 0 to change, 0 to destroy.
