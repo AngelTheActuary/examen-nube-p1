@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: archivos que no entran a la imagen de receptor
 __pycache__
 *.pyc
 .env

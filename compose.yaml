@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: orquesta catalogo, web, receptor y el perfil de monitoreo
 name: tienda
 
 x-comunes: &comunes

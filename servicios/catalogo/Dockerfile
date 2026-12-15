@@ -1,3 +1,6 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: imagen del servicio catalogo
 FROM python:3.12.12-alpine
 LABEL org.opencontainers.image.title="catalogo" \
       org.opencontainers.image.source="https://github.com/AngelTheActuary/examen-nube-p1"
