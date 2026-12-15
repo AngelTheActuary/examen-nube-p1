@@ -17,3 +17,5 @@
 !.env.example
 crash.log
 *.tfplan
+__pycache__/
+*.pyc
