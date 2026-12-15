@@ -9,7 +9,7 @@ resource "google_monitoring_alert_policy" "sin_datos" {
     creation_record       = [
         {
             mutate_time = "2026-12-15T23:03:44.234938437Z"
-            mutated_by  = "teenohms1001@gmail.com"
+            mutated_by  = "<tu-cuenta>"
         },
     ]
     deletion_policy       = "DELETE"
