@@ -12,11 +12,16 @@ resource "google_compute_network" "red" {
   auto_create_subnetworks = false
 }
 
-resource "google_compute_subnetwork" "subred" {
+resource "google_compute_subnetwork" "subred_examen" {
   name          = "subred-examen"
   ip_cidr_range = "10.10.0.0/24"
   region        = var.region
   network       = google_compute_network.red.id
+}
+
+moved {
+  from = google_compute_subnetwork.subred
+  to   = google_compute_subnetwork.subred_examen
 }
 
 resource "google_compute_firewall" "permitir" {
@@ -24,7 +29,7 @@ resource "google_compute_firewall" "permitir" {
   name          = "permitir-${each.key}"
   network       = google_compute_network.red.name
   source_ranges = [var.mi_ip_cidr]
-  target_tags   = ["tienda"]
+  target_tags   = [local.prefijo]
 
   allow {
     protocol = "tcp"
