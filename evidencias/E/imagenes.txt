@@ -1,0 +1,34 @@
+{
+    "imageDetails": [
+        {
+            "registryId": "<cuenta>",
+            "repositoryName": "tienda/catalogo",
+            "imageDigest": "sha256:5b94710057bc15a98d267f381cd531c8c5db55574e7182af12af4ddf4b392813",
+            "imageTags": [
+                "97db5ca88d6ac42288dad5c3c71537df3b196709"
+            ],
+            "imageSizeInBytes": 18075718,
+            "imagePushedAt": "2026-12-15T18:32:42.814000-06:00",
+            "imageManifestMediaType": "application/vnd.docker.distribution.manifest.v2+json",
+            "artifactMediaType": "application/vnd.docker.container.image.v1+json",
+            "imageStatus": "ACTIVE"
+        }
+    ]
+}
+{
+    "imageDetails": [
+        {
+            "registryId": "<cuenta>",
+            "repositoryName": "tienda/web",
+            "imageDigest": "sha256:c884558b37ea14d271056d78b1c6a8013aed479b31a45bc50b0d6e5d129fd1c4",
+            "imageTags": [
+                "97db5ca88d6ac42288dad5c3c71537df3b196709"
+            ],
+            "imageSizeInBytes": 18075964,
+            "imagePushedAt": "2026-12-15T18:32:47.865000-06:00",
+            "imageManifestMediaType": "application/vnd.docker.distribution.manifest.v2+json",
+            "artifactMediaType": "application/vnd.docker.container.image.v1+json",
+            "imageStatus": "ACTIVE"
+        }
+    ]
+}
