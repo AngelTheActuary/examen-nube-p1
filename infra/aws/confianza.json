@@ -10,7 +10,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:AngelTheActuary/examen-nube-p1:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:AngelTheActuary@287326794/examen-nube-p1@1495974287:ref:refs/heads/main"
         }
       }
     }
