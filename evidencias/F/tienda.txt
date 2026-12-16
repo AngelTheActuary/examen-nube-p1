@@ -1,0 +1,1 @@
+<h1>Tienda</h1><ul><li>Cuaderno: $45</li><li>Pluma: $12</li></ul>

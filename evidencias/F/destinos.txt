@@ -1,0 +1,5 @@
+nodo	http://node-exporter:9100/metrics	up
+prometheus	http://localhost:9090/metrics	up
+sonda	http://blackbox:9115/probe?module=http_2xx&target=http%3A%2F%2Fweb%3A8080%2Fsalud	up
+tienda	http://catalogo:5000/metrics	up
+tienda	http://web:8080/metrics	up

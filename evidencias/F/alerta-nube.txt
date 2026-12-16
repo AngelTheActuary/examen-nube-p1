@@ -1,0 +1,27 @@
+{
+  "alerta": "ServicioCaido",
+  "estado": "firing",
+  "activa": "2026-12-16T03:04:20.867215979Z"
+}
+{
+  "alerta": "Vigilante",
+  "estado": "firing",
+  "activa": "2026-12-16T02:25:50.867215979Z"
+}
+--- despues de encender catalogo ---
+[
+  {
+    "labels": {
+      "alertname": "Vigilante",
+      "severidad": "ninguna",
+      "sistema": "tienda"
+    },
+    "annotations": {
+      "descripcion": "Siempre activa: si deja de llegar, el sistema de alertas de  esta roto.",
+      "resumen": "Latido del sistema de alertas"
+    },
+    "state": "firing",
+    "activeAt": "2026-12-16T02:25:50.867215979Z",
+    "value": "1e+00"
+  }
+]

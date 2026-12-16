@@ -1,0 +1,80 @@
+# google_monitoring_alert_policy.cpu_alta:
+resource "google_monitoring_alert_policy" "cpu_alta" {
+    combiner              = "OR"
+    creation_record       = [
+        {
+            mutate_time = "2026-12-15T21:29:14.248295461Z"
+            mutated_by  = "<correo>"
+        },
+    ]
+    deletion_policy       = "DELETE"
+    display_name          = "CPU alta en vm-tienda"
+    enabled               = true
+    id                    = "projects/examen-p1-omega1215/alertPolicies/13981430304868761974"
+    name                  = "projects/examen-p1-omega1215/alertPolicies/13981430304868761974"
+    notification_channels = [
+        "projects/examen-p1-omega1215/notificationChannels/8391751453474019362",
+    ]
+    project               = "examen-p1-omega1215"
+    severity              = "WARNING"
+    user_labels           = {
+        "examen"  = "p1"
+        "sistema" = "tienda"
+    }
+
+    alert_strategy {
+        auto_close           = "1800s"
+        notification_prompts = []
+    }
+
+    conditions {
+        display_name = "CPU mayor a 80 % durante 2 minutos"
+        name         = "projects/examen-p1-omega1215/alertPolicies/13981430304868761974/conditions/13981430304868764847"
+
+        condition_threshold {
+            comparison              = "COMPARISON_GT"
+            denominator_filter      = null
+            duration                = "120s"
+            evaluation_missing_data = null
+            filter                  = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\" AND metric.labels.instance_name = \"vm-tienda\""
+            threshold_value         = 0.8
+
+            aggregations {
+                alignment_period     = "60s"
+                cross_series_reducer = null
+                group_by_fields      = []
+                per_series_aligner   = "ALIGN_MEAN"
+            }
+        }
+    }
+
+    documentation {
+        content   = <<-EOT
+            ## CPU alta en vm-tienda
+            1. Entra por SSH y revisa `docker stats` para ver qué contenedor consume.
+            2. Revisa `sudo tail -50 /var/log/arranque.log` por si un arranque quedó en bucle.
+            3. Revisa en Prometheus (puerto 9090) si el tráfico subió.
+            4. Si no se explica en 30 min, apaga la VM con `gcloud compute instances stop vm-tienda`.
+        EOT
+        mime_type = "text/markdown"
+        subject   = null
+    }
+}
+
+# google_monitoring_notification_channel.correo:
+resource "google_monitoring_notification_channel" "correo" {
+    deletion_policy     = "DELETE"
+    description         = null
+    display_name        = "Correo del vigilante"
+    enabled             = true
+    force_delete        = false
+    id                  = "projects/examen-p1-omega1215/notificationChannels/8391751453474019362"
+    labels              = {
+        "email_address" = "<correo-alertas>"
+    }
+    name                = "projects/examen-p1-omega1215/notificationChannels/8391751453474019362"
+    project             = "examen-p1-omega1215"
+    type                = "email"
+    user_labels         = {}
+    verification_status = null
+}
