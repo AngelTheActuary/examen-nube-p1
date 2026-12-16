@@ -160,3 +160,4 @@ Se parecen en que ambos usan OIDC para que GitHub Actions obtenga credenciales t
 JSON no admite comentarios, así que el encabezado de autor, fecha y propósito va en el campo _encabezado.
 AWS y Google Cloud rechazan campos desconocidos, por lo que antes de aplicarlos se quita al vuelo, sin tocar el archivo:
 aws iam create-role ... --assume-role-policy-document "$(jq -c 'del(._encabezado)' infra/aws/confianza.json)"
+En avisos.json la lista original quedó en el campo avisos y se usa con jq -c '.avisos' infra/aws/avisos.json.
