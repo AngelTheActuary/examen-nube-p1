@@ -1,0 +1,57 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: vigilancia diaria de deriva entre Terraform y Google Cloud
+
+name: deriva
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      TF_VAR_proyecto: ${{ vars.TF_VAR_PROYECTO }}
+      TF_VAR_mi_ip_cidr: ${{ vars.TF_VAR_MI_IP_CIDR }}
+      TF_VAR_correo_alertas: ${{ vars.TF_VAR_CORREO_ALERTAS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      - name: plan con codigo de salida
+        shell: bash
+        run: |
+          set +e
+          terraform plan -detailed-exitcode -lock=false -input=false -no-color > plan.txt
+          codigo=$?
+          set -e
+          grep -E '^Plan:|No changes|will be' plan.txt || true
+          echo "codigo de salida: $codigo"
+          if [ "$codigo" -eq 2 ]; then
+            echo "::error title=Deriva::DERIVA DETECTADA: la nube no coincide con Terraform"
+            exit 1
+          fi
+          exit "$codigo"
