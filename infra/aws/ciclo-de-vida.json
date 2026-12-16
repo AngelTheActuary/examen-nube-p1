@@ -1,4 +1,9 @@
 {
+  "_encabezado": {
+    "autor": "Omega",
+    "fecha": "2026-12-14",
+    "proposito": "Ciclo de vida de ECR para borrar imágenes viejas"
+  },
   "rules": [
     {
       "rulePriority": 1,
@@ -9,7 +14,9 @@
         "countUnit": "days",
         "countNumber": 1
       },
-      "action": { "type": "expire" }
+      "action": {
+        "type": "expire"
+      }
     },
     {
       "rulePriority": 2,
@@ -19,7 +26,9 @@
         "countType": "imageCountMoreThan",
         "countNumber": 5
       },
-      "action": { "type": "expire" }
+      "action": {
+        "type": "expire"
+      }
     }
   ]
 }

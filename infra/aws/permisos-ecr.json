@@ -1,4 +1,9 @@
 {
+  "_encabezado": {
+    "autor": "Omega",
+    "fecha": "2026-12-14",
+    "proposito": "Permisos mínimos del rol para publicar imágenes en ECR"
+  },
   "Version": "2012-10-17",
   "Statement": [
     {

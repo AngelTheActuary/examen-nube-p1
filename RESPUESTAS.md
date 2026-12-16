@@ -154,3 +154,9 @@ Usar las dos es como tene run filtro anes de entrar es como tener la reservació
 ### E-P6. ¿Qué se parece y qué cambia entre OIDC de AWS (E3) y la federación de GCP (E7)?
 
 Se parecen en que ambos usan OIDC para que GitHub Actions obtenga credenciales temporales sin guardar llaves secretas de larga duración en el repositorio y cambia en cómo se configura cada nube ya que en AWS usas un proveedor OIDC de IAM y un rol mientgras que en GCP usas la suplantación de de servicio un (Identity Pool)
+
+## Nota: encabezado en los archivos JSON
+
+JSON no admite comentarios, así que el encabezado de autor, fecha y propósito va en el campo _encabezado.
+AWS y Google Cloud rechazan campos desconocidos, por lo que antes de aplicarlos se quita al vuelo, sin tocar el archivo:
+aws iam create-role ... --assume-role-policy-document "$(jq -c 'del(._encabezado)' infra/aws/confianza.json)"
