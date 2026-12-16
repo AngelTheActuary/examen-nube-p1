@@ -10,9 +10,6 @@ import {
 resource "google_compute_network" "red" {
   name                    = "red-examen"
   auto_create_subnetworks = false
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "google_compute_subnetwork" "subred_examen" {
