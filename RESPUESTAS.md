@@ -78,3 +78,32 @@ Suplantar es más seguro porque no queda ningún archivo con una clave privada e
 ### C-P4. ¿Por qué las reglas de ciclo de vida del bucket de estado solo deben tocar versiones no vigentes?
 
 Las reglas solo deben tocar versiones no vigentes para no borrar el estado vigente, ya que si se boorrará el estado vigente, Terraform puede olvidar qué recursos creó y podría volver a recrear las cosas, ademáß que las versiones viejas pueden servir como respaldo
+
+## PRGEUNTAS DE LA SECCIÓN E
+
+## P1. ¿Qué ataque evita la condición sobre sub? ¿Qué pasaría con repo:TU_USUARIO/*?
+
+EVITA que otro repositorio o flujo que no sea el qque yo espero pueda pedir credenciales válidas.
+Si yo pusiera algo muy abierto como repo: repo:TU_USUARIO/*, cualquier repositorio mío —o incluso un fork si el filtro no lo amarra bien— podría sacar tokens y publicar o tocar cosas
+
+## E-P2. ¿Por qué id-token: write solo en publicar?
+
+Porque los pasos de las validaciones o los que contruyen pueden correr código que viena de una Pull Request, y podría un pull rquest malicioso pedir credenciales y meterse a la nube o a algún registro.
+
+## E-P3. Con IMMUTABLE, ¿qué pasa al re-ejecutar publicar sobre el mismo commit?
+
+Con IMMUTABLE, si vuelvo a correr publicar sobre el mismo commit, la etiqueta o imagen ya no se puede sobrescribir
+
+## E-P4. ¿Por qué el plan del PR usa una cuenta de solo lectura y -lock=false? ¿Qué riesgo habría si pudiera aplicar?
+
+El plan del PR usa una cuenta de solo lectura para que solo revise qué cambios se proponen sin poder crear, borrar ni modificar infraestructura desde UNA pULL Request.
+
+## P5. ¿Qué limita la condición de atributo y qué limita el enlace workloadIdentityUser? ¿Por qué las dos?
+
+La condición de atributo limita qué identidades externas (reporisotios o rmas de github) puedan entrar a la federación; el enlace workloadIdentityUser limita qué identidad ya federada puede suplantar esa cuenta de servicio en específico.
+Usar las dos es como tene run filtro anes de entrar es como tener la reservación en un bar y el cadenero sería como la llave que al ver que tienes la reservación te va a dejar pasar, es como tener dos filtros en pocas palabras.
+
+## P6. ¿Qué se parece y qué cambia entre OIDC de AWS (E3) y la federación de GCP (E7)?
+
+Se parecen en que ambos usan OIDC para que GitHub Actions obtenga credenciales temporales sin guardar llaves secretas de larga duración en el repositorio y cambia en cómo se configura cada nube ya que en AWS usas un proveedor OIDC de IAM y un rol mientgras que en GCP usas la suplantación de de servicio un (Identity Pool)
+
