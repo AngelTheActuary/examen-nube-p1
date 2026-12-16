@@ -6,7 +6,7 @@ groups:
     interval: 15s
     rules:
       - record: servicio:tienda_solicitudes:tasa2m
-        expr: sum by (servicio) (rate(tienda_solicitudes_total[2m]))
+        expr: (sum by (servicio) (rate(tienda_solicitudes_total[2m]))
 
       - alert: ServicioCaido
         expr: up{job="tienda"} == 0
