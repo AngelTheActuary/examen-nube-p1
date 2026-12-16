@@ -1,0 +1,499 @@
+data.google_compute_image.ubuntu: Reading...
+google_service_account.vm: Refreshing state... [id=projects/examen-p1-omega1215/serviceAccounts/sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_monitoring_notification_channel.correo: Refreshing state... [id=projects/examen-p1-omega1215/notificationChannels/8391751453474019362]
+google_compute_network.red: Refreshing state... [id=projects/examen-p1-omega1215/global/networks/red-examen]
+google_monitoring_alert_policy.sin_datos: Refreshing state... [id=projects/examen-p1-omega1215/alertPolicies/9323469424034546777]
+google_monitoring_alert_policy.cpu_alta: Refreshing state... [id=projects/examen-p1-omega1215/alertPolicies/13981430304868761974]
+google_project_iam_member.vm["roles/monitoring.metricWriter"]: Refreshing state... [id=examen-p1-omega1215/roles/monitoring.metricWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+google_project_iam_member.vm["roles/logging.logWriter"]: Refreshing state... [id=examen-p1-omega1215/roles/logging.logWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com]
+data.google_compute_image.ubuntu: Read complete after 1s [id=projects/ubuntu-os-cloud/global/images/ubuntu-2404-noble-amd64-v20261210]
+google_compute_subnetwork.subred_examen: Refreshing state... [id=projects/examen-p1-omega1215/regions/us-central1/subnetworks/subred-examen]
+google_compute_firewall.permitir["prometheus"]: Refreshing state... [id=projects/examen-p1-omega1215/global/firewalls/permitir-prometheus]
+google_compute_firewall.permitir["web"]: Refreshing state... [id=projects/examen-p1-omega1215/global/firewalls/permitir-web]
+google_compute_firewall.permitir["ssh"]: Refreshing state... [id=projects/examen-p1-omega1215/global/firewalls/permitir-ssh]
+google_compute_instance.vm: Refreshing state... [id=projects/examen-p1-omega1215/zones/us-central1-a/instances/vm-tienda]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform planned the following actions, but then encountered a problem:
+
+  # google_compute_firewall.permitir["prometheus"] will be destroyed
+  - resource "google_compute_firewall" "permitir" {
+      - creation_timestamp      = "2026-12-15T13:29:12.500-08:00" -> null
+      - deletion_policy         = "DELETE" -> null
+      - destination_ranges      = [] -> null
+      - direction               = "INGRESS" -> null
+      - disabled                = false -> null
+      - firewall_id             = 4687420180530991047 -> null
+      - id                      = "projects/examen-p1-omega1215/global/firewalls/permitir-prometheus" -> null
+      - name                    = "permitir-prometheus" -> null
+      - network                 = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/networks/red-examen" -> null
+      - priority                = 1000 -> null
+      - project                 = "examen-p1-omega1215" -> null
+      - self_link               = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/firewalls/permitir-prometheus" -> null
+      - source_ranges           = [
+          - "<tu-ip>/32",
+        ] -> null
+      - source_service_accounts = [] -> null
+      - source_tags             = [] -> null
+      - target_service_accounts = [] -> null
+      - target_tags             = [
+          - "tienda",
+        ] -> null
+        # (1 unchanged attribute hidden)
+
+      - allow {
+          - ports    = [
+              - "9090",
+            ] -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # google_compute_firewall.permitir["ssh"] will be destroyed
+  - resource "google_compute_firewall" "permitir" {
+      - creation_timestamp      = "2026-12-15T13:29:12.452-08:00" -> null
+      - deletion_policy         = "DELETE" -> null
+      - destination_ranges      = [] -> null
+      - direction               = "INGRESS" -> null
+      - disabled                = false -> null
+      - firewall_id             = 2868619238548705223 -> null
+      - id                      = "projects/examen-p1-omega1215/global/firewalls/permitir-ssh" -> null
+      - name                    = "permitir-ssh" -> null
+      - network                 = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/networks/red-examen" -> null
+      - priority                = 1000 -> null
+      - project                 = "examen-p1-omega1215" -> null
+      - self_link               = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/firewalls/permitir-ssh" -> null
+      - source_ranges           = [
+          - "<tu-ip>/32",
+        ] -> null
+      - source_service_accounts = [] -> null
+      - source_tags             = [] -> null
+      - target_service_accounts = [] -> null
+      - target_tags             = [
+          - "tienda",
+        ] -> null
+        # (1 unchanged attribute hidden)
+
+      - allow {
+          - ports    = [
+              - "22",
+            ] -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # google_compute_firewall.permitir["web"] will be destroyed
+  - resource "google_compute_firewall" "permitir" {
+      - creation_timestamp      = "2026-12-15T13:29:12.401-08:00" -> null
+      - deletion_policy         = "DELETE" -> null
+      - destination_ranges      = [] -> null
+      - direction               = "INGRESS" -> null
+      - disabled                = false -> null
+      - firewall_id             = 791501719091285959 -> null
+      - id                      = "projects/examen-p1-omega1215/global/firewalls/permitir-web" -> null
+      - name                    = "permitir-web" -> null
+      - network                 = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/networks/red-examen" -> null
+      - priority                = 1000 -> null
+      - project                 = "examen-p1-omega1215" -> null
+      - self_link               = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/firewalls/permitir-web" -> null
+      - source_ranges           = [
+          - "<tu-ip>/32",
+        ] -> null
+      - source_service_accounts = [] -> null
+      - source_tags             = [] -> null
+      - target_service_accounts = [] -> null
+      - target_tags             = [
+          - "tienda",
+        ] -> null
+        # (1 unchanged attribute hidden)
+
+      - allow {
+          - ports    = [
+              - "8080",
+            ] -> null
+          - protocol = "tcp" -> null
+        }
+    }
+
+  # google_compute_instance.vm will be destroyed
+  - resource "google_compute_instance" "vm" {
+      - allow_stopping_for_update  = true -> null
+      - can_ip_forward             = false -> null
+      - cpu_platform               = "Intel Broadwell" -> null
+      - creation_timestamp         = "2026-12-15T13:49:42.263-08:00" -> null
+      - current_status             = "RUNNING" -> null
+      - deletion_policy            = "DELETE" -> null
+      - deletion_protection        = false -> null
+      - effective_labels           = {
+          - "examen"                     = "p1"
+          - "gestionado"                 = "terraform"
+          - "goog-terraform-provisioned" = "true"
+          - "sistema"                    = "tienda"
+        } -> null
+      - enable_display             = false -> null
+      - id                         = "projects/examen-p1-omega1215/zones/us-central1-a/instances/vm-tienda" -> null
+      - instance_id                = "3375701502924163865" -> null
+      - label_fingerprint          = "6BEPfowzJFw=" -> null
+      - labels                     = {
+          - "examen"     = "p1"
+          - "gestionado" = "terraform"
+          - "sistema"    = "tienda"
+        } -> null
+      - machine_type               = "e2-micro" -> null
+      - metadata                   = {} -> null
+      - metadata_fingerprint       = "_dNvyGGUKuM=" -> null
+      - metadata_startup_script    = <<-EOT
+            #!/bin/bash
+            # Autor: OMEGA
+            # Fecha: 2026-12-15
+            # Proposito: arranque de vm-tienda, instala Docker y levanta la tienda
+            set -euo pipefail
+            exec >> /var/log/arranque.log 2>&1
+            echo "== arranque $(date -Is) =="
+            export DEBIAN_FRONTEND=noninteractive
+            
+            if ! command -v docker >/dev/null; then
+              apt-get update
+              apt-get install -y ca-certificates curl git
+              curl -fsSL https://get.docker.com | sh
+            fi
+            command -v git >/dev/null || apt-get install -y git
+            
+            if [ -d /opt/tienda/.git ]; then
+              git -C /opt/tienda fetch --depth 1 origin "main"
+              git -C /opt/tienda checkout -f FETCH_HEAD
+            else
+              git clone --depth 1 --branch "main" "https://github.com/AngelTheActuary/examen-nube-p1.git" /opt/tienda
+            fi
+            
+            echo "PROM_BIND=0.0.0.0" > /opt/tienda/.env
+            cd /opt/tienda
+            docker compose --profile monitoreo up -d --build
+            echo "== fin $(date -Is) =="
+        EOT -> null
+      - name                       = "vm-tienda" -> null
+      - project                    = "examen-p1-omega1215" -> null
+      - resource_policies          = [] -> null
+      - self_link                  = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/zones/us-central1-a/instances/vm-tienda" -> null
+      - tags                       = [
+          - "tienda",
+        ] -> null
+      - tags_fingerprint           = "XQaPCFFLE3c=" -> null
+      - terraform_labels           = {
+          - "examen"                     = "p1"
+          - "gestionado"                 = "terraform"
+          - "goog-terraform-provisioned" = "true"
+          - "sistema"                    = "tienda"
+        } -> null
+      - zone                       = "us-central1-a" -> null
+        # (4 unchanged attributes hidden)
+
+      - boot_disk {
+          - auto_delete                     = true -> null
+          - device_name                     = "persistent-disk-0" -> null
+          - force_attach                    = false -> null
+          - guest_os_features               = [
+              - "VIRTIO_SCSI_MULTIQUEUE",
+              - "SEV_CAPABLE",
+              - "SEV_SNP_CAPABLE",
+              - "SEV_LIVE_MIGRATABLE",
+              - "SEV_LIVE_MIGRATABLE_V2",
+              - "SNP_SVSM_CAPABLE",
+              - "IDPF",
+              - "TDX_CAPABLE",
+              - "SUSPEND_SAFE_FPR",
+              - "UEFI_COMPATIBLE",
+              - "GVNIC",
+            ] -> null
+          - mode                            = "READ_WRITE" -> null
+          - source                          = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/zones/us-central1-a/disks/vm-tienda" -> null
+            # (6 unchanged attributes hidden)
+
+          - initialize_params {
+              - architecture                = "X86_64" -> null
+              - enable_confidential_compute = false -> null
+              - image                       = "https://www.googleapis.com/compute/v1/projects/ubuntu-os-cloud/global/images/ubuntu-2404-noble-amd64-v20261210" -> null
+              - labels                      = {} -> null
+              - provisioned_iops            = 0 -> null
+              - provisioned_throughput      = 0 -> null
+              - replica_zones               = [] -> null
+              - resource_manager_tags       = {} -> null
+              - resource_policies           = [] -> null
+              - size                        = 30 -> null
+              - type                        = "pd-standard" -> null
+                # (2 unchanged attributes hidden)
+            }
+        }
+
+      - network_interface {
+          - enable_vpc_scoped_dns       = false -> null
+          - internal_ipv6_prefix_length = 0 -> null
+          - name                        = "nic0" -> null
+          - network                     = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/networks/red-examen" -> null
+          - network_ip                  = "10.10.0.3" -> null
+          - queue_count                 = 0 -> null
+          - stack_type                  = "IPV4_ONLY" -> null
+          - subnetwork                  = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/regions/us-central1/subnetworks/subred-examen" -> null
+          - subnetwork_project          = "examen-p1-omega1215" -> null
+          - vlan                        = 0 -> null
+            # (7 unchanged attributes hidden)
+
+          - access_config {
+              - nat_ip                 = "136.71.49.41" -> null
+              - network_tier           = "PREMIUM" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      - scheduling {
+          - automatic_restart           = true -> null
+          - availability_domain         = 0 -> null
+          - host_error_timeout_seconds  = 0 -> null
+          - min_node_cpus               = 0 -> null
+          - on_host_maintenance         = "MIGRATE" -> null
+          - preemptible                 = false -> null
+          - provisioning_model          = "STANDARD" -> null
+            # (2 unchanged attributes hidden)
+        }
+
+      - service_account {
+          - email  = "sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+          - scopes = [
+              - "https://www.googleapis.com/auth/cloud-platform",
+            ] -> null
+        }
+
+      - shielded_instance_config {
+          - enable_integrity_monitoring = true -> null
+          - enable_secure_boot          = true -> null
+          - enable_vtpm                 = true -> null
+        }
+    }
+
+  # google_compute_network.red will be destroyed
+  - resource "google_compute_network" "red" {
+      - auto_create_subnetworks                   = false -> null
+      - bgp_always_compare_med                    = false -> null
+      - bgp_best_path_selection_mode              = "LEGACY" -> null
+      - delete_bgp_always_compare_med             = false -> null
+      - delete_default_routes_on_create           = false -> null
+      - deletion_policy                           = "DELETE" -> null
+      - enable_ula_internal_ipv6                  = false -> null
+      - id                                        = "projects/examen-p1-omega1215/global/networks/red-examen" -> null
+      - mtu                                       = 0 -> null
+      - name                                      = "red-examen" -> null
+      - network_firewall_policy_enforcement_order = "AFTER_CLASSIC_FIREWALL" -> null
+      - network_id                                = "2298907576379460067" -> null
+      - numeric_id                                = "2298907576379460067" -> null
+      - project                                   = "examen-p1-omega1215" -> null
+      - routing_mode                              = "REGIONAL" -> null
+      - self_link                                 = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/networks/red-examen" -> null
+        # (5 unchanged attributes hidden)
+    }
+
+  # google_compute_subnetwork.subred_examen will be destroyed
+  - resource "google_compute_subnetwork" "subred_examen" {
+      - allow_subnet_cidr_routes_overlap = false -> null
+      - creation_timestamp               = "2026-12-15T13:29:13.178-08:00" -> null
+      - deletion_policy                  = "DELETE" -> null
+      - gateway_address                  = "10.10.0.1" -> null
+      - id                               = "projects/examen-p1-omega1215/regions/us-central1/subnetworks/subred-examen" -> null
+      - ip_cidr_range                    = "10.10.0.0/24" -> null
+      - name                             = "subred-examen" -> null
+      - network                          = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/global/networks/red-examen" -> null
+      - private_ip_google_access         = false -> null
+      - private_ipv6_google_access       = "DISABLE_GOOGLE_ACCESS" -> null
+      - project                          = "examen-p1-omega1215" -> null
+      - purpose                          = "PRIVATE" -> null
+      - region                           = "us-central1" -> null
+      - self_link                        = "https://www.googleapis.com/compute/v1/projects/examen-p1-omega1215/regions/us-central1/subnetworks/subred-examen" -> null
+      - stack_type                       = "IPV4_ONLY" -> null
+      - subnetwork_id                    = 6005248728289251271 -> null
+        # (11 unchanged attributes hidden)
+    }
+
+  # google_monitoring_alert_policy.cpu_alta will be destroyed
+  - resource "google_monitoring_alert_policy" "cpu_alta" {
+      - combiner              = "OR" -> null
+      - creation_record       = [
+          - {
+              - mutate_time = "2026-12-15T21:29:14.248295461Z"
+              - mutated_by  = "<tu-cuenta>"
+            },
+        ] -> null
+      - deletion_policy       = "DELETE" -> null
+      - display_name          = "CPU alta en vm-tienda" -> null
+      - enabled               = true -> null
+      - id                    = "projects/examen-p1-omega1215/alertPolicies/13981430304868761974" -> null
+      - name                  = "projects/examen-p1-omega1215/alertPolicies/13981430304868761974" -> null
+      - notification_channels = [
+          - "projects/examen-p1-omega1215/notificationChannels/8391751453474019362",
+        ] -> null
+      - project               = "examen-p1-omega1215" -> null
+      - severity              = "WARNING" -> null
+      - user_labels           = {
+          - "examen"  = "p1"
+          - "sistema" = "tienda"
+        } -> null
+
+      - alert_strategy {
+          - auto_close           = "1800s" -> null
+          - notification_prompts = [] -> null
+        }
+
+      - conditions {
+          - display_name = "CPU mayor a 80 % durante 2 minutos" -> null
+          - name         = "projects/examen-p1-omega1215/alertPolicies/13981430304868761974/conditions/13981430304868764847" -> null
+
+          - condition_threshold {
+              - comparison              = "COMPARISON_GT" -> null
+              - duration                = "120s" -> null
+              - filter                  = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\" AND metric.labels.instance_name = \"vm-tienda\"" -> null
+              - threshold_value         = 0.8 -> null
+                # (2 unchanged attributes hidden)
+
+              - aggregations {
+                  - alignment_period     = "60s" -> null
+                  - group_by_fields      = [] -> null
+                  - per_series_aligner   = "ALIGN_MEAN" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+
+      - documentation {
+          - content   = <<-EOT
+                ## CPU alta en vm-tienda
+                1. Entra por SSH y revisa `docker stats` para ver qué contenedor consume.
+                2. Revisa `sudo tail -50 /var/log/arranque.log` por si un arranque quedó en bucle.
+                3. Revisa en Prometheus (puerto 9090) si el tráfico subió.
+                4. Si no se explica en 30 min, apaga la VM con `gcloud compute instances stop vm-tienda`.
+            EOT -> null
+          - mime_type = "text/markdown" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # google_monitoring_alert_policy.sin_datos will be destroyed
+  - resource "google_monitoring_alert_policy" "sin_datos" {
+      - combiner              = "OR" -> null
+      - creation_record       = [
+          - {
+              - mutate_time = "2026-12-15T23:03:44.234938437Z"
+              - mutated_by  = "<tu-cuenta>"
+            },
+        ] -> null
+      - deletion_policy       = "DELETE" -> null
+      - display_name          = "vm-tienda sin datos" -> null
+      - enabled               = true -> null
+      - id                    = "projects/examen-p1-omega1215/alertPolicies/9323469424034546777" -> null
+      - name                  = "projects/examen-p1-omega1215/alertPolicies/9323469424034546777" -> null
+      - notification_channels = [
+          - "projects/examen-p1-omega1215/notificationChannels/8391751453474019362",
+        ] -> null
+      - project               = "examen-p1-omega1215" -> null
+      - severity              = "CRITICAL" -> null
+      - user_labels           = {
+          - "examen"  = "p1"
+          - "sistema" = "tienda"
+        } -> null
+
+      - conditions {
+          - display_name = "vm-tienda dejo de reportar CPU" -> null
+          - name         = "projects/examen-p1-omega1215/alertPolicies/9323469424034546777/conditions/9323469424034546512" -> null
+
+          - condition_absent {
+              - duration = "300s" -> null
+              - filter   = "resource.type = \"gce_instance\" AND metric.type = \"compute.googleapis.com/instance/cpu/utilization\" AND metric.labels.instance_name = \"vm-tienda\"" -> null
+
+              - aggregations {
+                  - alignment_period     = "60s" -> null
+                  - group_by_fields      = [] -> null
+                  - per_series_aligner   = "ALIGN_MEAN" -> null
+                    # (1 unchanged attribute hidden)
+                }
+            }
+        }
+
+      - documentation {
+          - content   = <<-EOT
+                ## vm-tienda dejo de reportar metricas
+                1. Revisa si la VM esta encendida: `gcloud compute instances list`.
+                2. Si esta encendida, entra por SSH y revisa la carga y el agente.
+                3. Si se apago sola, revisa la consola serie y recreala con Terraform.
+            EOT -> null
+          - mime_type = "text/markdown" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # google_monitoring_notification_channel.correo will be destroyed
+  - resource "google_monitoring_notification_channel" "correo" {
+      - deletion_policy     = "DELETE" -> null
+      - display_name        = "Correo del vigilante" -> null
+      - enabled             = true -> null
+      - force_delete        = false -> null
+      - id                  = "projects/examen-p1-omega1215/notificationChannels/8391751453474019362" -> null
+      - labels              = {
+          - "email_address" = "<correo-alertas>"
+        } -> null
+      - name                = "projects/examen-p1-omega1215/notificationChannels/8391751453474019362" -> null
+      - project             = "examen-p1-omega1215" -> null
+      - type                = "email" -> null
+      - user_labels         = {} -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # google_project_iam_member.vm["roles/logging.logWriter"] will be destroyed
+  - resource "google_project_iam_member" "vm" {
+      - etag    = "BwZistp5UIk=" -> null
+      - id      = "examen-p1-omega1215/roles/logging.logWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - project = "examen-p1-omega1215" -> null
+      - role    = "roles/logging.logWriter" -> null
+    }
+
+  # google_project_iam_member.vm["roles/monitoring.metricWriter"] will be destroyed
+  - resource "google_project_iam_member" "vm" {
+      - etag    = "BwZistp5UIk=" -> null
+      - id      = "examen-p1-omega1215/roles/monitoring.metricWriter/serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - member  = "serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - project = "examen-p1-omega1215" -> null
+      - role    = "roles/monitoring.metricWriter" -> null
+    }
+
+  # google_service_account.vm will be destroyed
+  - resource "google_service_account" "vm" {
+      - account_id      = "sa-vm-tienda" -> null
+      - deletion_policy = "DELETE" -> null
+      - disabled        = false -> null
+      - display_name    = "Identidad de vm-tienda" -> null
+      - email           = "sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - id              = "projects/examen-p1-omega1215/serviceAccounts/sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - member          = "serviceAccount:sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - name            = "projects/examen-p1-omega1215/serviceAccounts/sa-vm-tienda@examen-p1-omega1215.iam.gserviceaccount.com" -> null
+      - project         = "examen-p1-omega1215" -> null
+      - unique_id       = "103697819902756425605" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+Plan: 0 to add, 0 to change, 12 to destroy.
+
+Changes to Outputs:
+  - comando_ssh    = "gcloud compute ssh vm-tienda --zone us-central1-a --project examen-p1-omega1215" -> null
+  - ip_publica     = "136.71.49.41" -> null
+  - url_prometheus = "http://136.71.49.41:9090" -> null
+  - url_web        = "http://136.71.49.41:8080" -> null
+
+Error: Instance cannot be destroyed
+
+  on red.tf line 10:
+  10: resource "google_compute_network" "red" {
+
+Resource google_compute_network.red has lifecycle.prevent_destroy set, but
+the plan calls for this resource to be destroyed. To avoid this error and
+continue with the plan, either disable lifecycle.prevent_destroy or reduce
+the scope of the plan using the -target option.

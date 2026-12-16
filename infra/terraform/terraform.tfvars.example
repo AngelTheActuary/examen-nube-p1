@@ -3,5 +3,5 @@
 # Proposito: valores de ejemplo, los reales van en terraform.tfvars
 
 mi_ip_cidr = "203.0.113.7/32"
-correo_alertas = "angelvillegas101@ciencias.unam.mx"
+correo_alertas = "alertas@ejemplo.com"
 proyecto = "mi-proyecto-1234"
