@@ -42,6 +42,9 @@ class Web(BaseHTTPRequestHandler):
 		elif self.path == "/metrics":
 			self.responder(200,metricas(),"text/plain;version=0.0.4")
 		elif self.path == "/":
+			contar(500)
+			self.responder(500, "error de ensayo de incidente")
+			return
 			try:
 				with urlopen(CATALOGO, timeout=2) as r:
 					productos=json.load(r)
