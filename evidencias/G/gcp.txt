@@ -1,0 +1,18 @@
+== Wed Dec 16 12:01:19 AM CST 2026  terraform state list (debe estar vacío)
+recursos: 0
+== Wed Dec 16 12:01:26 AM CST 2026  listados del proyecto examen-p1-omega1215
+-- compute instances:
+-- compute disks:
+-- compute addresses:
+-- compute firewall-rules:
+default-allow-icmp
+default-allow-internal
+default-allow-rdp
+default-allow-ssh
+-- monitoring policies:
+-- storage buckets:
+-- presupuestos:
+vigilante-20mxn
+Nota: default-allow-* son de la red default que Google crea con el proyecto; no las creó el examen y se eliminan al cerrarlo.
+Nota: default-allow-* son de la red default que Google crea con el proyecto; no las creó el examen y se eliminan al cerrarlo.
+DELETE_REQUESTED

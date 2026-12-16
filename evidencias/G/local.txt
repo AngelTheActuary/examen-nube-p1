@@ -1,0 +1,8 @@
+== Wed Dec 16 12:08:21 AM CST 2026  listados locales
+-- contenedores:
+-- volúmenes:
+-- imágenes:
+-- archivos borrados:
+ls: cannot access 'infra/terraform/terraform.tfvars': No such file or directory
+ls: cannot access '.env': No such file or directory
+ls: cannot access 'infra/terraform/.terraform': No such file or directory

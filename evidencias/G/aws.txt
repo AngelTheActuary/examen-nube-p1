@@ -1,0 +1,6 @@
+== Wed Dec 16 12:05:03 AM CST 2026  listados de AWS (cuenta 631846498703, us-east-2)
+-- repositorios ECR:
+-- roles rol-github*:
+-- proveedores OIDC:
+-- presupuestos:
+tope-1usd

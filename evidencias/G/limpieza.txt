@@ -1,11 +1,16 @@
-== Limpieza de examen-p1-omega1215, Tue Dec 15 11:46:13 PM CST 2026
-OK     VMs: 0
-OK     Discos: 0
-OK     IPs reservadas: 0
-OK     Firewalls: 0
-OK     Redes propias: 0
-OK     Snapshots: 0
-OK     Alertas: 0
-OK     Canales: 0
-OK     Cuentas servicio: 0
-== Pendientes: 0
+== Comprobación de limpieza, Wed Dec 16 12:07:54 AM CST 2026
+-- Google Cloud (examen-p1-omega1215)
+proyecto activo              0
+bucket de estado             0
+presupuesto examen-p1        0
+configuraciones gcloud       0
+-- AWS (us-east-2)
+repositorios ECR             0
+roles rol-github*            0
+proveedores OIDC             0
+presupuesto examen-p1        0
+-- Docker
+contenedores tienda          0
+volúmenes tienda            0
+imágenes locales tienda     0
+== Total de restos: 0

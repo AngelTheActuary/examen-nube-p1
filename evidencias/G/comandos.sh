@@ -39,3 +39,32 @@ gcloud billing budgets delete 59a273db-7d26-4736-b7a5-49578bcbc5a4 --billing-acc
 
 gcloud projects delete examen-p1-omega1215 --quiet
 
+
+# 4. Reabrir el proyecto para completar G1.1, G1.3 y G1.4 (se había cerrado antes de tiempo)
+gcloud projects undelete examen-p1-omega1215
+gcloud billing projects link examen-p1-omega1215 --billing-account=015F12-C085F7-F7592F
+terraform -chdir=infra/terraform state list
+gcloud storage rm -r --all-versions gs://examen-p1-omega1215-tfstate
+# (listados guardados en evidencias/G/gcp.txt)
+gcloud config configurations activate default
+gcloud projects delete examen-p1-omega1215 --quiet
+gcloud config configurations delete examen auditor --quiet
+
+# 5. AWS
+export AWS_PROFILE=examen
+aws ecr delete-repository --repository-name tienda/catalogo --force --region us-east-2
+aws ecr delete-repository --repository-name tienda/web --force --region us-east-2
+aws iam delete-role-policy --role-name rol-github-ecr --policy-name permisos-ecr
+aws iam delete-role --role-name rol-github-ecr
+aws iam delete-open-id-connect-provider --open-id-connect-provider-arn arn:aws:iam::631846498703:oidc-provider/token.actions.githubusercontent.com
+aws budgets delete-budget --account-id 631846498703 --budget-name examen-p1
+# (listados guardados en evidencias/G/aws.txt)
+
+# 6. Local y comprobación final (antes del logout)
+docker compose down -v --rmi local
+docker volume rm tienda_prom-datos
+docker rmi tienda-receptor:latest
+./comprobar-limpieza.sh
+aws logout --profile examen
+rm -f infra/terraform/terraform.tfvars .env
+rm -rf infra/terraform/.terraform
