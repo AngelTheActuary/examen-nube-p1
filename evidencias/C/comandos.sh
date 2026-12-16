@@ -1,3 +1,6 @@
+# Autor: Omega
+# Fecha: 2026-12-14
+# Propósito: Comandos del bloque C para preparar Google Cloud desde la terminal
 #!/usr/bin/env bash
 # Bloque C, comandos en orden
 set -euo pipefail
