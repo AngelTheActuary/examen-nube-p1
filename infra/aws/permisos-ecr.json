@@ -15,7 +15,9 @@
         "ecr:InitiateLayerUpload",
         "ecr:UploadLayerPart",
         "ecr:CompleteLayerUpload",
-        "ecr:PutImage"
+        "ecr:PutImage",
+        "ecr:DescribeImages",
+        "ecr:DescribeImageScanFindings"
       ],
       "Resource": [
         "arn:aws:ecr:us-east-2:631846498703:repository/tienda/catalogo",

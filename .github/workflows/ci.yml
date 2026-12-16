@@ -119,3 +119,15 @@ jobs:
             digest="$(docker inspect -f '{{index .RepoDigests 0}}' "$img" | cut -d@ -f2)"
             echo "- tienda/$s: etiqueta \`$ETIQUETA\`, digest \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
           done
+
+      - name: resultados del escaneo
+        env:
+          ETIQUETA: ${{ github.sha }}
+        run: |
+          echo "## Hallazgos del escaneo por severidad" >> "$GITHUB_STEP_SUMMARY"
+          for s in catalogo web; do
+            aws ecr wait image-scan-complete --repository-name "tienda/$s" --image-id imageTag="$ETIQUETA"
+            conteo="$(aws ecr describe-image-scan-findings --repository-name "tienda/$s" --image-id imageTag="$ETIQUETA" \
+              --query 'imageScanFindings.findingSeverityCounts' --output json)"
+            echo "- tienda/$s: \`$conteo\`" >> "$GITHUB_STEP_SUMMARY"
+          done
