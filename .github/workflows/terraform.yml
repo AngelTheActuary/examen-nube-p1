@@ -1,0 +1,52 @@
+# Autor: OMEGA
+# Fecha: 2026-12-15
+# Proposito: terraform plan de solo lectura en cada PR que toque infra/terraform
+
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - "infra/terraform/**"
+
+permissions: {}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      TF_VAR_proyecto: ${{ vars.TF_VAR_PROYECTO }}
+      TF_VAR_mi_ip_cidr: ${{ vars.TF_VAR_MI_IP_CIDR }}
+      TF_VAR_correo_alertas: ${{ vars.TF_VAR_CORREO_ALERTAS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      - name: terraform plan
+        run: |
+          terraform plan -lock=false -input=false -no-color | tee plan.txt
+          {
+            echo "## Plan de Terraform"
+            echo '```'
+            grep -E '^Plan:|No changes|will be|must be replaced' plan.txt || echo "sin resumen"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
