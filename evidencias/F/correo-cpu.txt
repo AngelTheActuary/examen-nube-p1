@@ -1,0 +1,15 @@
+De: Google Cloud Alerting (alerts-noreply@google.com)
+Recibido: 2026-12-15 22:09 CST
+Alert firing | Warning
+VM Instance - CPU utilization is above threshold of 0.8 with a value of 0.99085094002418461
+Start time: Dec 16, 2026 at 4:09AM UTC
+Policy: CPU alta en vm-tienda
+Project: examen-p1-omega1215
+Condition: CPU mayor a 80 % durante 2 minutos
+metric: compute.googleapis.com/instance/cpu/utilization
+instance_name: vm-tienda | zone: us-central1-a | examen: p1 | sistema: tienda
+Policy documentation: CPU alta en vm-tienda
+ 1. Entra por SSH y revisa docker stats para ver qué contenedor consume.
+ 2. Revisa sudo tail -50 /var/log/arranque.log por si un arranque quedó en bucle.
+ 3. Revisa en Prometheus (puerto 9090) si el tráfico subió.
+ 4. Si no se explica en 30 min, apaga la VM con gcloud compute instances stop vm-tienda.
