@@ -1,3 +1,6 @@
+# Autor: Omega
+# Fecha: 2026-12-14
+# Propósito: Servicio web de la tienda, con métricas y apagado ordenado
 import json
 import os
 import signal

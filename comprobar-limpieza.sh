@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Cuenta los recursos del examen que quedan en Google Cloud, AWS y Docker
-# Uso: AWS_PROFILE=examen ./comprobar-limpieza.sh  (antes del aws logout)
+# Autor: Omega
+# Fecha: 2026-12-15
+# Propósito: Contar los restos del examen en Google Cloud, AWS y Docker; sale con 1 si queda alguno
 set -uo pipefail
 P=examen-p1-omega1215; R=us-east-2; total=0
 

@@ -1,3 +1,6 @@
+# Autor: Omega
+# Fecha: 2026-12-15
+# Propósito: Comandos de desmontaje del examen en el orden real en que se ejecutaron
 ## DESMOMTAJE DE LA TIENDA DEL EXAMEN PARTE 1.
 
 ## Proyecto: examen-p1-omega1215 | zona: us-central

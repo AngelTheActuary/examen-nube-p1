@@ -1,5 +1,5 @@
 # Autor: Omega
-# Fecha: 2026-14-12
+# Fecha: 2026-12-14
 # Propósito: Verificar sintaxis de Docker Compose y formato de archivos Terraform con reporte OK/FALLA
 
 set -euo pipefail
