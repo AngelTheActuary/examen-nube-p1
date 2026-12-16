@@ -20,6 +20,14 @@ read_only bloquea el sistema de archivos del contenedor para que nadie ni ningú
 agregaría un tmpfs, que guarda todo en memoria RAM de forma temporal sin quitarle la protección de solo lectura al resto del contenedor.
 
 
+## P5. ¿Qué pasa con un proceso que corre como PID 1 en un contenedor y no instala un manejador de SIGTERM? ¿Cómo lo notarías al detenerlo?
+
+hay que ignorar la señal y se notaría al apagar el contenedor porque se quedará colgado unos segundos y luego Docker lo matará a la fuerza SIGKILL en vez de cerrarse rápido
+
+## P6. ¿Qué ventaja tiene un ancla YAML frente a repetir las mismas claves en cada servicio, y qué límite tiene al combinar listas?
+
+Usar una ancla en YAML ahorra el copiado y pegado de las mismas líneas una y otra vez en cada servicio, el limite es que al combinar las listas no las juntará ni las sumará de forma automática
+
 ## BLOQUE B. PREGUNTAS.
 
 ## B-P1: Tiempo mínimo y máximo para que ServicioCaido dispare (scrape 10 s, evaluación 15 s, for: 1m)
