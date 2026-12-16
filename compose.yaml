@@ -22,11 +22,13 @@ services:
   catalogo:
     <<: *comunes
     build: ./servicios/catalogo
+    image: tienda-catalogo:1.0.0
     networks: [interna]
 
   web:
     <<: *comunes
     build: ./servicios/web
+    image: tienda-web:1.0.0
     networks: [frontal, interna]
     ports:
       - "${WEB_PUERTO:-8080}:8080"
@@ -39,6 +41,7 @@ services:
   receptor:
     <<: *comunes
     build: ./servicios/receptor
+    image: tienda-receptor:1.0.0
     networks: [interna]
     profiles: [monitoreo]
 
