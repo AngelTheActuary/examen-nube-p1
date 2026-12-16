@@ -31,6 +31,10 @@ done
 gcloud iam workload-identity-pools delete github --location=global --project $P --quiet
 ./comprobar-limpieza.sh
 
+# 2c. Borrar el presupuesto del examen (vive en la cuenta de facturación, no en el proyecto)
+BA="$(gcloud billing projects describe examen-p1-omega1215 --format='value(billingAccountName)' | cut -d/ -f2)"
+gcloud billing budgets delete 59a273db-7d26-4736-b7a5-49578bcbc5a4 --billing-account="$BA" --quiet
+
 # 3. Cerrar el proyecto de GC
 
 gcloud projects delete examen-p1-omega1215 --quiet
