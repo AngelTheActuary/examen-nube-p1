@@ -1,6 +1,6 @@
 # Autor: OMEGA
 # Fecha: 2026-12-15
-# Proposito: valida configuraciones, construye imagenes y publica en ECR por OIDC
+# Propósito: Validar las configuraciones y contruír las imagenes
 
 name: ci
 
