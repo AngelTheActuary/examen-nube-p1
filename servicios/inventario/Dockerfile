@@ -1,4 +1,4 @@
-FROM python:3.9
+FROM python:3.11
 ADD . /app
 WORKDIR /app
 RUN apt-get update && apt-get install -y iputils-ping curl vim
