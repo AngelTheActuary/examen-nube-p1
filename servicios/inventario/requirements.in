@@ -1,0 +1,8 @@
+# Autor: Omega
+# Fecha: 2026-12-27
+# Propósito: Aquí estan las dependencias directas del servicio inventario
+
+Flask
+PyYAML
+requests
+gunicorn
