@@ -1,0 +1,8 @@
+NAME                     IMAGE                            COMMAND                  SERVICE         CREATED          STATUS                    PORTS
+tienda-alertmanager-1    prom/alertmanager:v0.35.1        "/bin/alertmanager -…"   alertmanager    24 seconds ago   Up 23 seconds             127.0.0.1:9093->9093/tcp
+tienda-blackbox-1        prom/blackbox-exporter:v0.30.0   "/bin/blackbox_expor…"   blackbox        24 seconds ago   Up 22 seconds             9115/tcp
+tienda-catalogo-1        tienda-catalogo:1.0.0            "python -u app.py"       catalogo        24 seconds ago   Up 21 seconds (healthy)   5000/tcp
+tienda-node-exporter-1   prom/node-exporter:v1.13.1       "/bin/node_exporter …"   node-exporter   24 seconds ago   Up 22 seconds             9100/tcp
+tienda-prometheus-1      prom/prometheus:v3.17.0          "/bin/prometheus --c…"   prometheus      24 seconds ago   Up 23 seconds             127.0.0.1:9090->9090/tcp
+tienda-receptor-1        tienda-receptor:1.0.0            "python -u app.py"       receptor        24 seconds ago   Up 21 seconds (healthy)   9000/tcp
+tienda-web-1             tienda-web:1.0.0                 "python -u app.py"       web             24 seconds ago   Up 15 seconds (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
