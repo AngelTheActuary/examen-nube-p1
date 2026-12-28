@@ -1,2 +1,2 @@
 Rojo (PyYAML 5.3.1 a proposito): https://github.com/AngelTheActuary/examen-nube-p1/actions/runs/52225637967/job/161501490909
-Verde (PyYAML 6.0.5 restaurado): PEGA_AQUI_LA_URL_VERDE
+Verde (PyYAML 6.0.5 restaurado): https://github.com/AngelTheActuary/examen-nube-p1/actions/runs/52226303658/job/161503610406
