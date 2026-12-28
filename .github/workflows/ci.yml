@@ -9,6 +9,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: "0 12 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -21,6 +23,8 @@ concurrency:
 env:
   PROM_IMG: prom/prometheus:v3.17.0
   AM_IMG: prom/alertmanager:v0.35.1
+  TRIVY_IMG: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  PIP_AUDIT_VER: "2.10.1"
 
 jobs:
   validar:
@@ -84,3 +88,39 @@ jobs:
           docker logs prueba
           exit 1
 
+  auditar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pip-audit
+        run: pipx run "pip-audit==$PIP_AUDIT_VER" -r servicios/inventario/requirements.txt --disable-pip --desc off
+
+      - name: construir inventario
+        run: |
+          docker build -t inventario:ci servicios/inventario
+          docker save inventario:ci -o "$RUNNER_TEMP/inventario.tar"
+
+      - name: trivy
+        run: |
+          # Imagen de Trivy (usa la variable definida en el workflow)
+          IMAGEN_TRIVY="$TRIVY_IMG"
+
+          # Carpeta temporal donde se guardó el .tar de la imagen
+          CARPETA_TEMP="$RUNNER_TEMP"
+
+          # Ejecutar Trivy en un contenedor temporal para escanear inventario.tar
+          # --scanners vuln   -> solo busca vulnerabilidades
+          # --severity        -> solo reporta HIGH y CRITICAL
+          # --ignore-unfixed  -> ignora las que todavía no tienen parche
+          # --exit-code 1     -> hace fallar el workflow si encuentra alguna
+          docker run --rm \
+            -v "$CARPETA_TEMP:/datos" \
+            "$IMAGEN_TRIVY" \
+            image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --input /datos/inventario.tar
