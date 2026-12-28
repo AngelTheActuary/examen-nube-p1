@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /home/the_actuary/pruebas-inv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/the_actuary/examen-nube-p1/servicios/inventario
+collecting ... collected 8 items
+
+pruebas/test_caracterizacion.py::test_existencias_sku_inexistente PASSED [ 12%]
+pruebas/test_caracterizacion.py::test_carga_sin_llave PASSED             [ 25%]
+pruebas/test_caracterizacion.py::test_carga_con_llave_incorrecta PASSED  [ 37%]
+pruebas/test_caracterizacion.py::test_carga_correcta PASSED              [ 50%]
+pruebas/test_caracterizacion.py::test_precio_encontrado PASSED           [ 62%]
+pruebas/test_caracterizacion.py::test_precio_sku_desconocido PASSED      [ 75%]
+pruebas/test_caracterizacion.py::test_precio_catalogo_caido PASSED       [ 87%]
+pruebas/test_caracterizacion.py::test_diagnostico PASSED                 [100%]
+
+============================== 8 passed in 0.08s ===============================
