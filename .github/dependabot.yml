@@ -38,7 +38,7 @@ updates:
      # los directories los voy a mostrar en forma de lista
      directories:
       - "/servicios/inventario"
-      - "/servicios/catalolgo"
+      - "/servicios/catalogo"
       - "/servicios/web"
       - "/servicios/receptor"
      schedule:
