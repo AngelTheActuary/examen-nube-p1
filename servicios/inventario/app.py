@@ -34,7 +34,29 @@ def existencias(sku):
 def carga():
     if request.headers.get("X-Api-Key") != API_KEY:
         return "no", 403
-    datos = yaml.load(request.data, Loader=yaml.Loader)
+
+    # Modifiqué la línea datos=yaml.load(request.data, Loader=yaml.Loader), la terminal va a marcaar 10 passed
+    # SAFE_LOAD no construye los objetos de python y no ejecuyta el códido del cliente
+    try:
+        datos=yaml.safe_load(request.data)
+    except yaml.YAMLError:
+        return "el yaml es inválido", 400
+    # Con este cambió va a poder pasar sin_items e items_no_lista, la terminal va a marcar 12 passed
+    # va a resisar el diccionario primero porque sino .get fsallaría con otro tipo 
+    if not isinstance(datos, dict) or not isinstance(datos.get("items"), list):
+        return "formato inválido", 400
+    #CXon esto van a poder pasar los casos cantidad_negativa, cantidad_texto y sku_numero que fueron los casos donde escribí el tabulador por que había unos problemas con los espacios
+    #Se vaidó antes de abrir la base entonces si hay una carga inbválida no va a guatdar nda
+    for item in datos["items"]:
+        if not isinstance(item,dict):
+                return "item inválido", 400
+        if not isinstance(item.get("sku"), str):
+                return "sku inválido", 400
+        cantidad=item.get("cantidad")
+        if (not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 0):
+                return "cantidad inválida", 400
+    ##Hasta aquí terminé las modifcaciones que hicé del punto 2.2
+
     con = db()
     for item in datos["items"]:
         con.execute(
