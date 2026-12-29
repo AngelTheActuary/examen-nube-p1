@@ -3,6 +3,7 @@
 # Propósito: IGnorar todo y dejar pasar solo lo que la imagen necesita
 
 # lista permitida aquí las pruebas y bases locales nunca van a entrar
+*
 !app.py
 !gunicorn.conf.py
 !requirements.txt
