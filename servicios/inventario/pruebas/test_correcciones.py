@@ -7,6 +7,10 @@ import sqlite3
 import hmac
 from pathlib import Path
 # end p4
+# agregué en P6
+import os
+from contextlib import closing
+# end p6
 
 import pytest
 import runpy
@@ -223,19 +227,6 @@ def test_p5_dockerfile_usa_gunicorn():
 
         assert cmd_esperado in lineas
 
-# P5 lectura del archiuvo de configuración
-        ruta_conf = str(CARPETA/"gunicorn.conf.py")
-        config=runpy.run_path(ruta_conf)
-
-        #Valores esperadis conforme lo que se enuncia
-        esperados={
-                "workers": 2,
-                "timeout": 30,
-                "graceful_timeout": 10,
-        }
-        for clave, valor in esperados.items():
-                assert config.get(clave)==valor
-
 # P5 por esto no me corrió P5 bien
 def test_p5_configuracion_de_gunicorn():
     # run_path ejecuta el archivo y regresa sus variables en un diccionario
@@ -244,3 +235,37 @@ def test_p5_configuracion_de_gunicorn():
     assert configuracion["workers"] == 2
     assert configuracion["timeout"] == 30
     assert configuracion["graceful_timeout"] == 10
+
+# P6 checar que la ruta de BD venga de la vabriale de DB_RUTA
+def test_p6_ruta_desde_variable():
+        ruta_env=os.environ.get("DB_RUTA")
+        assert inventario.DB == ruta_env
+
+# P6 comvservar datos
+def test_p6_reinicio_conserva_datos(cliente):
+        with closing(inventario.db()) as con:
+                con.execute("INSERT INTO existencias VALUES (?, ?)", ("A1", 5))
+                con.commit()
+
+        inventario.crear_esquema()
+
+        respuesta = cliente.get("/existencias/A1")
+        datos = respuesta.get_json()
+        assert datos["cantidad"]==5
+
+# P6 verificación en gunicorn .conf.py que preload_app esté en True para cargar la app
+def test_p6_carga_unica():
+        ruta_conf=str(CARPETA / "gunicorn.conf.py")
+        config = runpy.run_path(ruta_conf)
+
+        assert config.get("preload_app") is True
+
+# P6: abrir una conexión ya no debe crear la tabla
+def test_p6_conexion_no_crea_tabla(tmp_path, monkeypatch):
+        monkeypatch.setattr(inventario, "DB", str(tmp_path / "vacia.db"))
+
+        with closing(inventario.db()) as con:
+                # sqlite_master es la lista de tablas que guarda SQLite
+                tablas = con.execute("SELECT name FROM sqlite_master").fetchall()
+
+        assert tablas == []

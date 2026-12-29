@@ -9,6 +9,10 @@ bind = "0.0.0.0:7000"
 
 # ESTO SE PONDE así porque se pide en el examen
 workers=2
+# hecho en p6
+# carga app.py una sola vez antes de que se creen los porcesos para no ctreat la tabla dos veces
+preload_app = True
+# end p6
 timeout=30
 graceful_timeout=10
 

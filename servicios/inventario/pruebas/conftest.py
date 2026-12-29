@@ -11,6 +11,9 @@ from pathlib import Path
 archivo_llave = Path(tempfile.mkdtemp()) / "llave"
 archivo_llave.write_text("llave-de-prueba\n")
 os.environ["API_KEY_FILE"]=str(archivo_llave)
+# AGREGADO en P6
+os.environ["DB_RUTA"] = str(archivo_llave.parent / "arranque.db")
+
 
 # Librería para escribir y ejecutar pruebas automáticas
 import pytest
@@ -38,5 +41,8 @@ def bloquear_red(monkeypatch):
 def cliente(tmp_path, monkeypatch):
     ruta_db_temporal = tmp_path / "prueba.db"
     monkeypatch.setattr(inventario, "DB", str(ruta_db_temporal))
+
+    # P6 función inviocada en p6
+    inventario.crear_esquema()
 
     return inventario.app.test_client()

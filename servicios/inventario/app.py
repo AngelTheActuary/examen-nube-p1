@@ -30,7 +30,8 @@ def leer_llave():
 
 API_KEY = leer_llave()
 
-DB = "inventario.db"
+# En P6 se cambió DB = "inventario.db"
+DB = os.environ.get("DB_RUTA", "/datos/inventario.db")
 
 # LISTA DE LOS servicios internos que /diagnostico tiene permiso de revisar nombre -> puerto
 LISTA_SERVICIOS = {
@@ -39,13 +40,30 @@ LISTA_SERVICIOS = {
         "receptor": 9000,
 }
 
+#Se quitó en P6
+# def db():
+#    con = sqlite3.connect(DB)
+#    con.execute(
+#        "CREATE TABLE IF NOT EXISTS existencias "
+#        "(sku TEXT, cantidad INTEGER)"
+#    )
+#    return con
+
+# Creado en P6
 def db():
-    con = sqlite3.connect(DB)
-    con.execute(
-        "CREATE TABLE IF NOT EXISTS existencias "
-        "(sku TEXT, cantidad INTEGER)"
-    )
-    return con
+        return sqlite3.connect(DB)
+
+def crear_esquema():
+        with closing(db()) as con:
+                con.execute(
+                        "CREATE TABLE IF NOT EXISTS existencias "
+                        "(sku TEXT, cantidad INTEGER)"
+                )
+                con.commit()
+
+crear_esquema()
+
+#end P6
 
 # BORRÉ ESTO
 # @app.route("/existencias/<sku>")
