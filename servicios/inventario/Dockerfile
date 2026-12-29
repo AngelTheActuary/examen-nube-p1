@@ -6,4 +6,4 @@ RUN pip install --require-hashes -r requirements.txt && pip uninstall -y pip
 # ENV API_KEY=inv-$$$$$$$$$$$$
 # EN P4 se pidió borrar API_KEY
 EXPOSE 7000
-CMD python app.py
+CMD ["gunicorn", "--config", "gunicorn.conf.py", "app:app"]

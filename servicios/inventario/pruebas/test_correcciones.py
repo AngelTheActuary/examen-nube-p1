@@ -9,7 +9,11 @@ from pathlib import Path
 # end p4
 
 import pytest
+import runpy
 import app as inventario
+
+# Carpeta donde viven app.py, el Dockerfile y gunicorn.conf.py
+CARPETA = Path(inventario.__file__).parent
 
 # Aquí estarán los casos de pruebas con YAML
 # tuve problemas al no poner muchos espacios despues de sku y antes de cantidad, por eso puse un espacio y un tab
@@ -200,3 +204,43 @@ def test_p4_llave_con_acentos(cliente):
         respuesta=cliente.post("/carga", headers={"X-Api-Key": "contraseña"})
 
         assert respuesta.status_code==403
+
+# P5 Verificar que se halla quitado el serviudor de prueba y el debug en app.py
+def test_p5_sin_servidor_de_desarrollo():
+        ruta_app = CARPETA / "app.py"
+        contenido = ruta_app.read_text(encoding="utf-8")
+
+        # Lo que no debe aparecer en producción
+        prohibido = ["app.run(", "debug=True"]
+        for texto in prohibido:
+                assert texto not in contenido, f"Aún hay {texto} dentro de app.py"
+
+# P5: checar que Dockerfile levante gunicorn en forma de lista (exec) en app.py
+def test_p5_dockerfile_usa_gunicorn():
+        ruta_docker = CARPETA / "Dockerfile"
+        lineas = ruta_docker.read_text(encoding="utf-8").splitlines()
+        cmd_esperado = 'CMD ["gunicorn", "--config", "gunicorn.conf.py", "app:app"]'
+
+        assert cmd_esperado in lineas
+
+# P5 lectura del archiuvo de configuración
+        ruta_conf = str(CARPETA/"gunicorn.conf.py")
+        config=runpy.run_path(ruta_conf)
+
+        #Valores esperadis conforme lo que se enuncia
+        esperados={
+                "workers": 2,
+                "timeout": 30,
+                "graceful_timeout": 10,
+        }
+        for clave, valor in esperados.items():
+                assert config.get(clave)==valor
+
+# P5 por esto no me corrió P5 bien
+def test_p5_configuracion_de_gunicorn():
+    # run_path ejecuta el archivo y regresa sus variables en un diccionario
+    configuracion = runpy.run_path(str(CARPETA / "gunicorn.conf.py"))
+
+    assert configuracion["workers"] == 2
+    assert configuracion["timeout"] == 30
+    assert configuracion["graceful_timeout"] == 10
