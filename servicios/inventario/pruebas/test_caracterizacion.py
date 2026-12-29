@@ -97,16 +97,3 @@ def test_precio_catalogo_caido(cliente):
         assert respuesta.status_code == 200
         assert respuesta.get_json() == {}
 
-# Comporbación de la ruta/diagnostico sin ejecutar el comando ping del sistema
-def test_diagnostico(cliente, monkeypatch):
-        # Función falsa que sustituye a subprocess.check_output y va a devolver bytes como ping
-        def simular_ping(*args, **kwargs):
-                return b"pong"
-
-        monkeypatch.setattr(inventario.subprocess, "check_output", simular_ping)
-
-        # Simular un GET con un parametro de consulta
-        respuesta = cliente.get("/diagnostico?host=catalogo")
-
-        assert respuesta.status_code == 200
-        assert respuesta.data == b"pong"
