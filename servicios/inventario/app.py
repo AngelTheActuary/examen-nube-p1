@@ -191,4 +191,7 @@ def precio(sku):
             return jsonify(p)
     return jsonify({"error": "sku desconocido"}), 404
 
-
+# 2.3, esto consulta el HEALTHCHECK y esto es para saber siu el servicio puede responder
+@app.route("/salud")
+def salud():
+        return "ok"

@@ -302,3 +302,10 @@ def test_p8_sku_desconocido(cliente, monkeypatch):
         inventario.requests, "get", lambda url, **kwargs: CatalogoFalso()
     )
     assert cliente.get("/precio/999").status_code == 404
+
+# Solución del punto 2.3
+def test_salud(cliente):
+        # esta rita la voy a usar para ver si el servicio responde
+        assert cliente.get("/salud").status_code==200
+
+
