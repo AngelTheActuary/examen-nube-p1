@@ -32,6 +32,8 @@ API_KEY = leer_llave()
 
 # En P6 se cambió DB = "inventario.db"
 DB = os.environ.get("DB_RUTA", "/datos/inventario.db")
+# P7: la dirección del catálogo se lee una sola vez, al arrancar
+CATALOGO_URL = os.environ.get("CATALOGO_URL", "http://catalogo:5000")
 
 # LISTA DE LOS servicios internos que /diagnostico tiene permiso de revisar nombre -> puerto
 LISTA_SERVICIOS = {
@@ -160,16 +162,33 @@ def diagnostico():
                 return jsonify({"servicio": host, "estado": "caído"}), 502
         return jsonify({"servicio":host, "estado":"activo"})
 
+# EN P7 y P8 esto se borró
+# @app.route("/precio/<sku>")
+# def precio(sku):
+#    try:
+#        url = os.environ.get("CATALOGO_URL", "http://catalogo:5000")
+#        r = requests.get(url, verify=False)
+#        for p in r.json():
+#            if str(p["id"]) == sku:
+#                return jsonify(p)
+#    except:
+#        pass
+#    return jsonify({})
+
 @app.route("/precio/<sku>")
 def precio(sku):
     try:
-        url = os.environ.get("CATALOGO_URL", "http://catalogo:5000")
-        r = requests.get(url, verify=False)
-        for p in r.json():
-            if str(p["id"]) == sku:
-                return jsonify(p)
-    except:
-        pass
-    return jsonify({})
+        # P7: máximo 2 segundos, y los certificados se revisan otra vez
+        r = requests.get(CATALOGO_URL, timeout=2)
+        r.raise_for_status()
+        productos = r.json()
+    # P8: solo atrapo los errores esperados y los dejo en la bitácora
+    except (requests.RequestException, ValueError) as error:
+        app.logger.warning("catalogo no disponible: %s", error)
+        return jsonify({"error": "catalogo no disponible"}), 502
+    for p in productos:
+        if str(p["id"]) == sku:
+            return jsonify(p)
+    return jsonify({"error": "sku desconocido"}), 404
 
 

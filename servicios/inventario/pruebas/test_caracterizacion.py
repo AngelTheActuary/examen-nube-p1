@@ -8,6 +8,9 @@ CARGA_EJEMPLO = "items:\n  - sku: A1\n    cantidad: 5\n"
 
 # Esta es como una clase false que va a imitar algunas cosas que se usan en app.py
 class RespuestaFalsa:
+        def raise_for_status(self):
+                pass
+
         def json(self):
                 return [{"id": 1, "nombre": "batarang", "precio": 50}]
 
@@ -77,23 +80,4 @@ def test_precio_encontrado(cliente, monkeypatch):
 
         assert respuesta.status_code == 200
         assert datos["nombre"] == "batarang"
-
-def test_precio_sku_desconocido(cliente, monkeypatch):
-        def simular_get(*args, **kwargs):
-                return RespuestaFalsa()
-
-        monkeypatch.setattr(inventario.requests, "get", simular_get)
-
-        respuesta = cliente.get("/precio/999")
-
-        # app.py devolverá 200 con un objeto vacío {} en vez de 404
-        assert respuesta.status_code == 200
-        assert respuesta.get_json() == {}
-
-# Conducta cuando el catálogo está caído o no hay conexión.
-def test_precio_catalogo_caido(cliente):
-        respuesta = cliente.get("/precio/1")
-
-        assert respuesta.status_code == 200
-        assert respuesta.get_json() == {}
 

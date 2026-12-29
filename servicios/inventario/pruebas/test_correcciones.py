@@ -269,3 +269,36 @@ def test_p6_conexion_no_crea_tabla(tmp_path, monkeypatch):
                 tablas = con.execute("SELECT name FROM sqlite_master").fetchall()
 
         assert tablas == []
+
+# P7: la consulta al catálogo debe tener límite de tiempo y no apagar los certificados
+def test_p7_limite_de_tiempo(cliente, monkeypatch):
+    opciones = []
+
+    def catalogo_falso(url, **kwargs):
+        opciones.append(kwargs)
+        raise inventario.requests.Timeout("tardó demasiado")
+
+    monkeypatch.setattr(inventario.requests, "get", catalogo_falso)
+    cliente.get("/precio/1")
+
+    assert opciones == [{"timeout": 2}]
+
+
+# P8: con el catálogo caído, el cliente recibe 502 y no un 200 vacío
+def test_p8_catalogo_caido(cliente):
+    assert cliente.get("/precio/1").status_code == 502
+
+
+# P8: un SKU que no existe es 404
+def test_p8_sku_desconocido(cliente, monkeypatch):
+    class CatalogoFalso:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return [{"id": 1, "nombre": "Cuaderno", "precio": 45}]
+
+    monkeypatch.setattr(
+        inventario.requests, "get", lambda url, **kwargs: CatalogoFalso()
+    )
+    assert cliente.get("/precio/999").status_code == 404
