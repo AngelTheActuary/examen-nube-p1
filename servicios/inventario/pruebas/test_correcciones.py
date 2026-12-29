@@ -2,6 +2,8 @@
 # Fecha: 2026-12-18
 # Propósito: Pruebas para ha cer una revisión si /carga va rehacer datos inválidos
 
+import sqlite3
+
 import pytest
 import app as inventario
 
@@ -84,3 +86,77 @@ def test_p2_servicio_sin_respuesta(cliente, monkeypatch):
         respuesta=cliente.get("/diagnostico?host=catalogo")
 
         assert respuesta.status_code == 502
+
+# P3: probamos que un SKU con SQL adentro se tome como texto y no como parte de la consulta
+def test_p3_existencias_inyeccion(cliente):
+    # Con el código viejo, la comilla cierra el texto y UNION agrega una fila inventada
+    respuesta = cliente.get("/existencias/x' UNION SELECT 999 --")
+
+    assert respuesta.status_code == 200
+    # Ese SKU no existe, así que lo correcto es cantidad 0
+    assert respuesta.get_json()["cantidad"] == 0
+
+
+# P3: probamos que /carga guarde la cantidad que mandamos y no la que viene escondida en el SKU
+def test_p3_carga_inyeccion(cliente):
+    # El SKU trae su propia cantidad (999) y -- vuelve comentario el resto del SQL
+    cuerpo = "items:\n  - sku: \"A1', 999) --\"\n    cantidad: 5\n"
+
+    respuesta = cliente.post(
+        "/carga",
+        data=cuerpo,
+        headers={"X-Api-Key": inventario.API_KEY},
+        content_type="application/yaml",
+    )
+
+    assert respuesta.status_code == 200
+    # Nadie cargó el SKU A1, solo ese texto raro completo
+    consulta = cliente.get("/existencias/A1")
+    assert consulta.get_json()["cantidad"] == 0
+
+
+# P3: probamos que la conexión a la base se cierre después de cada petición
+def test_p3_conexion_cerrada(cliente, monkeypatch):
+    # Aquí guardamos las conexiones que abra la ruta para revisarlas al final
+    conexiones = []
+    db_original = inventario.db
+
+    def db_vigilada():
+        con = db_original()
+        conexiones.append(con)
+        return con
+
+    monkeypatch.setattr(inventario, "db", db_vigilada)
+
+    cliente.get("/existencias/A1")
+    cliente.post(
+        "/carga",
+        data="items:\n  - sku: A1\n    cantidad: 5\n",
+        headers={"X-Api-Key": inventario.API_KEY},
+        content_type="application/yaml",
+    )
+
+    assert len(conexiones) == 2
+    for con in conexiones:
+        # SQLite lanza ProgrammingError si usamos una conexión que ya está cerrada
+        with pytest.raises(sqlite3.ProgrammingError):
+            con.execute("SELECT 1")
+
+# P3: probamos que si un artículo falla al guardarse, no se quede guardado ninguno
+def test_p3_todo_o_nada(cliente):
+    # El segundo número es válido para Python, pero no cabe en un entero de SQLite
+    cuerpo = (
+        "items:\n"
+        "  - sku: A1\n    cantidad: 5\n"
+        "  - sku: B2\n    cantidad: 99999999999999999999\n"
+    )
+
+    cliente.post(
+        "/carga",
+        data=cuerpo,
+        headers={"X-Api-Key": inventario.API_KEY},
+        content_type="application/yaml",
+    )
+
+    # A1 iba primero y era correcto, pero la carga completa falló
+    assert cliente.get("/existencias/A1").get_json()["cantidad"] == 0

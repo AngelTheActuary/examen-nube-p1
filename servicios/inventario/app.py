@@ -4,6 +4,8 @@ import os
 import sqlite3
 # eliminamos import subprocess y lo reemplazo poniendo socket
 import socket
+#esto va a cerrar la conexión sola aunque la consulta falle
+from contextlib import closing
 
 import requests
 import yaml
@@ -28,15 +30,22 @@ def db():
     )
     return con
 
-
+# BORRÉ ESTO
+# @app.route("/existencias/<sku>")
+# def existencias(sku):
+#    con = db()
+#    fila = con.execute(
+#        "SELECT cantidad FROM existencias WHERE sku = '" + sku + "'"
+#    ).fetchone()
+#    return jsonify({"sku": sku, "cantidad": fila[0] if fila else 0})
 @app.route("/existencias/<sku>")
 def existencias(sku):
-    con = db()
-    fila = con.execute(
-        "SELECT cantidad FROM existencias WHERE sku = '" + sku + "'"
-    ).fetchone()
+    # El ? lo que hace es mander al SKU aparte haciendo que SQLite lo trate como un dato
+    with closing(db()) as con:
+        fila = con.execute(
+            "SELECT cantidad FROM existencias WHERE sku = ?", (sku,)
+        ).fetchone()
     return jsonify({"sku": sku, "cantidad": fila[0] if fila else 0})
-
 
 @app.route("/carga", methods=["POST"])
 def carga():
@@ -65,13 +74,24 @@ def carga():
                 return "cantidad inválida", 400
     ##Hasta aquí terminé las modifcaciones que hicé del punto 2.2
 
-    con = db()
-    for item in datos["items"]:
-        con.execute(
-            "INSERT INTO existencias VALUES ('%s', %s)"
-            % (item["sku"], item["cantidad"])
-        )
-    con.commit()
+#    con = db()
+# Se borró esto
+#    for item in datos["items"]:
+#        con.execute(
+#            "INSERT INTO existencias VALUES ('%s', %s)"
+#            % (item["sku"], item["cantidad"])
+#        )
+#    con.commit()
+#    return "ok"
+
+        # Los ? mandan los valores a[parte y SQLite nunca los lee como parte del SQL
+    with closing(db()) as con:
+        for item in datos["items"]:
+                con.execute(
+                        "INSERT INTO existencias VALUES (?, ?)",
+                        (item["sku"], item["cantidad"]),
+                )
+        con.commit()
     return "ok"
 
 #REEMPLAZE ESTO DE FORMA COMPLETA
