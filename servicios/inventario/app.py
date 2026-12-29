@@ -7,12 +7,29 @@ import socket
 #esto va a cerrar la conexión sola aunque la consulta falle
 from contextlib import closing
 
+# Añadí esta librería en p4
+import hmac # Autenticación y comparaciones
+
 import requests
 import yaml
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
-API_KEY = "inv-9f2c7a1e-PRODUCCION"
+
+# QUité esto en P4 ->  API_KEY = "inv-###############"
+# P4: Compose
+def leer_llave():
+        ruta=os.environ.get("API_KEY_FILE", "/run/secrets/inventario_api_key")
+        with open(ruta, encoding="utf-8") as archivo:
+                # strip quita espcacios y saltos de línea
+                llave = archivo.read().strip()
+        # Esto va a checar que no esté vacía
+        if not llave:
+                raise RuntimeError("El archivo en que se encuyenttra en la API  está vacío")
+        return llave
+
+API_KEY = leer_llave()
+
 DB = "inventario.db"
 
 # LISTA DE LOS servicios internos que /diagnostico tiene permiso de revisar nombre -> puerto
@@ -49,7 +66,13 @@ def existencias(sku):
 
 @app.route("/carga", methods=["POST"])
 def carga():
-    if request.headers.get("X-Api-Key") != API_KEY:
+#    if request.headers.get("X-Api-Key") != API_KEY:
+#        return "no", 403
+#    Quité el cóðigo anterior en P4 e hicé el cambio por API_KEY
+
+#    P4 Esto hara que no se den pistas acerca de la llave
+    llave_recibida=request.headers.get("X-Api-Key", "")
+    if not hmac.compare_digest(llave_recibida.encode(), API_KEY.encode()):
         return "no", 403
 
     # Modifiqué la línea datos=yaml.load(request.data, Loader=yaml.Loader), la terminal va a marcaar 10 passed

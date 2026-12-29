@@ -3,6 +3,10 @@
 # Propósito: Pruebas para ha cer una revisión si /carga va rehacer datos inválidos
 
 import sqlite3
+# lo agregué en p4
+import hmac
+from pathlib import Path
+# end p4
 
 import pytest
 import app as inventario
@@ -10,27 +14,27 @@ import app as inventario
 # Aquí estarán los casos de pruebas con YAML
 # tuve problemas al no poner muchos espacios despues de sku y antes de cantidad, por eso puse un espacio y un tab
 CARGAS_INVALIDAS = {
-	"cantidad_negativa": "items:\n  - sku: A1\n    cantidad: -5\n",
-	"cantidad_texto": "items:\n  - sku: A1\n    cantidad: muchos\n",
-	"items_no_lista": "items: hola\n",
-	"sku_numero": "items:\n  - sku: 123\n    cantidad: 5\n",
-	"sin_items": "producto: A1\n",
-	"yaml_roto": "items: [",
-	"objeto_python": "!!python/object/apply:os.getcwd []\n",
+        "cantidad_negativa": "items:\n  - sku: A1\n    cantidad: -5\n",
+        "cantidad_texto": "items:\n  - sku: A1\n    cantidad: muchos\n",
+        "items_no_lista": "items: hola\n",
+        "sku_numero": "items:\n  - sku: 123\n    cantidad: 5\n",
+        "sin_items": "producto: A1\n",
+        "yaml_roto": "items: [",
+        "objeto_python": "!!python/object/apply:os.getcwd []\n",
         "cantidad_booleana": "items:\n  - sku: A1\n    cantidad: true\n",
 }
 
 # Parametize va servur para no copiar la misma prueba 7 veces
 @pytest.mark.parametrize("cuerpo", CARGAS_INVALIDAS.values(), ids=CARGAS_INVALIDAS.keys())
 def test_p1_carga_invalida(cliente, cuerpo):
-	respuesta=cliente.post(
-		"/carga",
-		data=cuerpo,
-		headers={"X-Api-Key": inventario.API_KEY},
-		content_type="application/yaml",
-	)
-	# Va a regresar 400 en regresar
-	assert respuesta.status_code==400
+        respuesta=cliente.post(
+                "/carga",
+                data=cuerpo,
+                headers={"X-Api-Key": inventario.API_KEY},
+                content_type="application/yaml",
+        )
+        # Va a regresar 400 en regresar
+        assert respuesta.status_code==400
 
 # P2, Aqu í hago ua prueba de que pasa si mandan un host anormal como haceidno una inyección de comando o intentando corromper alfo y no se ejecute subprocess.check_output
 def test_p2_host_invalido(cliente, monkeypatch):
@@ -160,3 +164,39 @@ def test_p3_todo_o_nada(cliente):
 
     # A1 iba primero y era correcto, pero la carga completa falló
     assert cliente.get("/existencias/A1").get_json()["cantidad"] == 0
+
+# P4: es para revisar la llave en app.py y en el Dockerfile
+@pytest.mark.parametrize("archivo", ["app.py", "Dockerfile"])
+def test_p4_llave_fuera_del_repositorio(archivo):
+        # Para leer el archivo como texto y la busco para no dehjarle en el test
+        texto = (Path(inventario.__file__).parent / archivo).read_text()
+
+        assert "-PRODUCCION" not in texto
+
+def test_p4_llave_desde_archivo(tmp_path, monkeypatch):
+        secreto=tmp_path / "secreto"
+        secreto.write_text("llave-del-archivo\n")
+        monkeypatch.setenv("API_KEY_FILE", str(secreto))
+
+        assert inventario.leer_llave()=="llave-del-archivo"
+# P4 aquí se verifica que en la comparación de la API KEY use hmac.compare_digest (para evitar posicles ayaques)
+def test_p4_tiempo_constante(cliente, monkeypatch):
+        comparaciones=[]
+        comparar_original=hmac.compare_digest
+
+        def comparar_vigilado(a,b):
+                comparaciones.append((a,b))
+                return comparar_original(a,b)
+
+        monkeypatch.setattr("hmac.compare_digest", comparar_vigilado)
+
+        respuesta=cliente.post("/carga", headers={"X-Api-Key": "llave-falsa"})
+
+        assert respuesta.status_code==403
+        assert len(comparaciones)==1
+
+# Pruba mandando la letra ñ en el header y esperar a que devuelva 403 y no caiga en error 500
+def test_p4_llave_con_acentos(cliente):
+        respuesta=cliente.post("/carga", headers={"X-Api-Key": "contraseña"})
+
+        assert respuesta.status_code==403

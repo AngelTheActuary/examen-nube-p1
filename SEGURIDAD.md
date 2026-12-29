@@ -43,3 +43,10 @@ Nota: el contenedor heredado todavía corre como `root`, por lo que si alguien l
 | dpkg | CVE-2026-91094 | Aquí requerimos extraer un paquete fuente quilt malicioso; después de construir la imagen, el servicio nunca ejecuta `dpkg` y no hay parche en Debian 13 | 2027-01-27 |
 | perl-Archive-Tar | CVE-2026-9538 | Se necesita abrir un archivo .tar malicioso, `app.py` no recibe ni lee archivos `.tar` en ninguna ruta y aún no hay parche en Debian 13 | 2027-01-27 |
  
+## 2.2 LLaves comprometidas
+
+En la revisión encontré una API key escrita en el código del servicio `inventario` con terminación en `-PRODUCCION`
+
+* **Dónde estuvo:** La llave estuvo en `servicios/inventario/app.py` y en `servicios/inventario/Dockerfile`
+* **Desde cuando: ** Desde el día 26 de Dic a las 23:32 cuándo se subió `app.py` al repositorio
+* **Acción tomada: ** Como estuvo el historial de este repositorio es público y se comprometió la llave, pues la eliminé del código y del `Dockerfile` y el servicio lee la llave desde un archivo externo y la variable donde lo lee se llama `API_KEY_FILE`, esta llave vieja que fue expuesta no se puede reutilizar y cuando se queira egenerar una nueva para montar un desplique se debe generar de forma secreta fuera del repositorio y no exponerla

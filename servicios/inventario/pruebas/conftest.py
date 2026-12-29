@@ -2,6 +2,16 @@
 # Fecha: 2026-12-28
 # Propósito: Configurar el cliente de pruebas, la base temporal y bloquear la red
 
+# Añadí estas librerías en P4
+import os
+import tempfile
+from pathlib import Path
+
+#  P4 - creo una llave para las pruebas
+archivo_llave = Path(tempfile.mkdtemp()) / "llave"
+archivo_llave.write_text("llave-de-prueba\n")
+os.environ["API_KEY_FILE"]=str(archivo_llave)
+
 # Librería para escribir y ejecutar pruebas automáticas
 import pytest
 
