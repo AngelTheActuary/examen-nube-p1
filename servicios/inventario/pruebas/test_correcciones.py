@@ -14,6 +14,8 @@ from contextlib import closing
 
 import pytest
 import runpy
+import config
+import datos as almacen
 import app as inventario
 
 # Carpeta donde viven app.py, el Dockerfile y gunicorn.conf.py
@@ -38,7 +40,7 @@ def test_p1_carga_invalida(cliente, cuerpo):
         respuesta=cliente.post(
                 "/carga",
                 data=cuerpo,
-                headers={"X-Api-Key": inventario.API_KEY},
+                headers={"X-Api-Key": config.API_KEY},
                 content_type="application/yaml",
         )
         # Va a regresar 400 en regresar
@@ -117,7 +119,7 @@ def test_p3_carga_inyeccion(cliente):
     respuesta = cliente.post(
         "/carga",
         data=cuerpo,
-        headers={"X-Api-Key": inventario.API_KEY},
+        headers={"X-Api-Key": config.API_KEY},
         content_type="application/yaml",
     )
 
@@ -131,20 +133,20 @@ def test_p3_carga_inyeccion(cliente):
 def test_p3_conexion_cerrada(cliente, monkeypatch):
     # Aquí guardamos las conexiones que abra la ruta para revisarlas al final
     conexiones = []
-    db_original = inventario.db
+    db_original = almacen.db
 
     def db_vigilada():
         con = db_original()
         conexiones.append(con)
         return con
 
-    monkeypatch.setattr(inventario, "db", db_vigilada)
+    monkeypatch.setattr(almacen, "db", db_vigilada)
 
     cliente.get("/existencias/A1")
     cliente.post(
         "/carga",
         data="items:\n  - sku: A1\n    cantidad: 5\n",
-        headers={"X-Api-Key": inventario.API_KEY},
+        headers={"X-Api-Key": config.API_KEY},
         content_type="application/yaml",
     )
 
@@ -166,7 +168,7 @@ def test_p3_todo_o_nada(cliente):
     cliente.post(
         "/carga",
         data=cuerpo,
-        headers={"X-Api-Key": inventario.API_KEY},
+        headers={"X-Api-Key": config.API_KEY},
         content_type="application/yaml",
     )
 
@@ -174,7 +176,7 @@ def test_p3_todo_o_nada(cliente):
     assert cliente.get("/existencias/A1").get_json()["cantidad"] == 0
 
 # P4: es para revisar la llave en app.py y en el Dockerfile
-@pytest.mark.parametrize("archivo", ["app.py", "Dockerfile"])
+@pytest.mark.parametrize("archivo", ["app.py", "config.py", "Dockerfile"])
 def test_p4_llave_fuera_del_repositorio(archivo):
         # Para leer el archivo como texto y la busco para no dehjarle en el test
         texto = (Path(inventario.__file__).parent / archivo).read_text()
@@ -186,7 +188,7 @@ def test_p4_llave_desde_archivo(tmp_path, monkeypatch):
         secreto.write_text("llave-del-archivo\n")
         monkeypatch.setenv("API_KEY_FILE", str(secreto))
 
-        assert inventario.leer_llave()=="llave-del-archivo"
+        assert config.leer_llave()=="llave-del-archivo"
 # P4 aquí se verifica que en la comparación de la API KEY use hmac.compare_digest (para evitar posicles ayaques)
 def test_p4_tiempo_constante(cliente, monkeypatch):
         comparaciones=[]
@@ -239,15 +241,15 @@ def test_p5_configuracion_de_gunicorn():
 # P6 checar que la ruta de BD venga de la vabriale de DB_RUTA
 def test_p6_ruta_desde_variable():
         ruta_env=os.environ.get("DB_RUTA")
-        assert inventario.DB == ruta_env
+        assert config.DB_RUTA == ruta_env
 
 # P6 comvservar datos
 def test_p6_reinicio_conserva_datos(cliente):
-        with closing(inventario.db()) as con:
+        with closing(almacen.db()) as con:
                 con.execute("INSERT INTO existencias VALUES (?, ?)", ("A1", 5))
                 con.commit()
 
-        inventario.crear_esquema()
+        almacen.crear_esquema()
 
         respuesta = cliente.get("/existencias/A1")
         datos = respuesta.get_json()
@@ -262,9 +264,9 @@ def test_p6_carga_unica():
 
 # P6: abrir una conexión ya no debe crear la tabla
 def test_p6_conexion_no_crea_tabla(tmp_path, monkeypatch):
-        monkeypatch.setattr(inventario, "DB", str(tmp_path / "vacia.db"))
+        monkeypatch.setattr(config, "DB_RUTA", str(tmp_path / "vacia.db"))
 
-        with closing(inventario.db()) as con:
+        with closing(almacen.db()) as con:
                 # sqlite_master es la lista de tablas que guarda SQLite
                 tablas = con.execute("SELECT name FROM sqlite_master").fetchall()
 
@@ -308,4 +310,20 @@ def test_salud(cliente):
         # esta rita la voy a usar para ver si el servicio responde
         assert cliente.get("/salud").status_code==200
 
+# 2.4 AGregué una alerta en rojo
+# Aquí se chaca que config.py lance un error en caso de que no esté una variable de entorno
+@pytest.mark.parametrize("variable", ["API_KEY_FILE", "DB_RUTA"])
+def test_falta_variable(variable, monkeypatch):
+        # se borra la variable durante esta prueba
+        monkeypatch.delenv(variable)
 
+        #Si no truena con RuntimeError y menciona la vairble, va a fallar el test
+        with pytest.raises(RuntimeError, match=variable):
+                runpy.run_path(str(CARPETA / "config.py"))
+
+# 2.4: el SQL va a estar datos.py
+def test_sql_solo_en_datos():
+    texto = (CARPETA / "app.py").read_text(encoding="utf-8")
+
+    for prohibido in ["sqlite3", "SELECT", "INSERT", "CREATE TABLE"]:
+        assert prohibido not in texto, f"Aún hay {prohibido} en app.py"

@@ -22,6 +22,8 @@ import pytest
 import requests
 
 #aquí voy a importar el archivo app.py
+import config
+import datos as almacen
 import app as inventario
 
 # @pytest.fixture convierte la función en una preparación reutilizable
@@ -40,9 +42,9 @@ def bloquear_red(monkeypatch):
 @pytest.fixture
 def cliente(tmp_path, monkeypatch):
     ruta_db_temporal = tmp_path / "prueba.db"
-    monkeypatch.setattr(inventario, "DB", str(ruta_db_temporal))
+    monkeypatch.setattr(config, "DB_RUTA", str(ruta_db_temporal))
 
     # P6 función inviocada en p6
-    inventario.crear_esquema()
+    almacen.crear_esquema()
 
     return inventario.app.test_client()

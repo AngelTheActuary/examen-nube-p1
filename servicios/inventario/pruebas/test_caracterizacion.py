@@ -2,6 +2,7 @@
 # Fecha: 2026-12-28
 # Propósito: Pruebas de caracterización para fijar la función de inventario
 
+import config
 import app as inventario
 
 CARGA_EJEMPLO = "items:\n  - sku: A1\n    cantidad: 5\n"
@@ -52,11 +53,11 @@ def test_carga_con_llave_incorrecta(cliente):
 
 # Comprobvación de que /carga acepte la llave válida guardando la información en SQLite
 def test_carga_correcta(cliente):
-        # Usamos inventario.API_KEY la varaiable de la llave en las pruebas
+        # Usamos config.API_KEY la varaiable de la llave en las pruebas
         respuesta = cliente.post(
                 "/carga",
                 data=CARGA_EJEMPLO,
-                headers={"X-Api-Key": inventario.API_KEY},
+                headers={"X-Api-Key": config.API_KEY},
                 content_type="application/yaml",
         )
 

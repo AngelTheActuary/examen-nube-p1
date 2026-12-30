@@ -1,88 +1,31 @@
 # inventario/app.py: código copiado de la pagina 5 del pdf segunda parte del examen en la sección app.py
 
-import os
-import sqlite3
+# se quitó import sqlite en 2.4
 # eliminamos import subprocess y lo reemplazo poniendo socket
 import socket
-#esto va a cerrar la conexión sola aunque la consulta falle
-from contextlib import closing
+from datos import crear_esquema, guardar_carga, leer_existencias
 
 # Añadí esta librería en p4
 import hmac # Autenticación y comparaciones
 
+import config
 import requests
 import yaml
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-# QUité esto en P4 ->  API_KEY = "inv-###############"
-# P4: Compose
-def leer_llave():
-        ruta=os.environ.get("API_KEY_FILE", "/run/secrets/inventario_api_key")
-        with open(ruta, encoding="utf-8") as archivo:
-                # strip quita espcacios y saltos de línea
-                llave = archivo.read().strip()
-        # Esto va a checar que no esté vacía
-        if not llave:
-                raise RuntimeError("El archivo en que se encuyenttra en la API  está vacío")
-        return llave
 
-API_KEY = leer_llave()
 
-# En P6 se cambió DB = "inventario.db"
-DB = os.environ.get("DB_RUTA", "/datos/inventario.db")
-# P7: la dirección del catálogo se lee una sola vez, al arrancar
-CATALOGO_URL = os.environ.get("CATALOGO_URL", "http://catalogo:5000")
 
-# LISTA DE LOS servicios internos que /diagnostico tiene permiso de revisar nombre -> puerto
-LISTA_SERVICIOS = {
-        "catalogo": 5000,
-        "web": 8080,
-        "receptor": 9000,
-}
-
-#Se quitó en P6
-# def db():
-#    con = sqlite3.connect(DB)
-#    con.execute(
-#        "CREATE TABLE IF NOT EXISTS existencias "
-#        "(sku TEXT, cantidad INTEGER)"
-#    )
-#    return con
-
-# Creado en P6
-def db():
-        return sqlite3.connect(DB)
-
-def crear_esquema():
-        with closing(db()) as con:
-                con.execute(
-                        "CREATE TABLE IF NOT EXISTS existencias "
-                        "(sku TEXT, cantidad INTEGER)"
-                )
-                con.commit()
 
 crear_esquema()
 
-#end P6
 
-# BORRÉ ESTO
-# @app.route("/existencias/<sku>")
-# def existencias(sku):
-#    con = db()
-#    fila = con.execute(
-#        "SELECT cantidad FROM existencias WHERE sku = '" + sku + "'"
-#    ).fetchone()
-#    return jsonify({"sku": sku, "cantidad": fila[0] if fila else 0})
 @app.route("/existencias/<sku>")
 def existencias(sku):
-    # El ? lo que hace es mander al SKU aparte haciendo que SQLite lo trate como un dato
-    with closing(db()) as con:
-        fila = con.execute(
-            "SELECT cantidad FROM existencias WHERE sku = ?", (sku,)
-        ).fetchone()
-    return jsonify({"sku": sku, "cantidad": fila[0] if fila else 0})
+
+    return jsonify({"sku": sku, "cantidad": leer_existencias(sku)})
 
 @app.route("/carga", methods=["POST"])
 def carga():
@@ -92,7 +35,7 @@ def carga():
 
 #    P4 Esto hara que no se den pistas acerca de la llave
     llave_recibida=request.headers.get("X-Api-Key", "")
-    if not hmac.compare_digest(llave_recibida.encode(), API_KEY.encode()):
+    if not hmac.compare_digest(llave_recibida.encode(), config.API_KEY.encode()):
         return "no", 403
 
     # Modifiqué la línea datos=yaml.load(request.data, Loader=yaml.Loader), la terminal va a marcaar 10 passed
@@ -115,26 +58,11 @@ def carga():
         cantidad=item.get("cantidad")
         if (not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 0):
                 return "cantidad inválida", 400
-    ##Hasta aquí terminé las modifcaciones que hicé del punto 2.2
 
-#    con = db()
-# Se borró esto
-#    for item in datos["items"]:
-#        con.execute(
-#            "INSERT INTO existencias VALUES ('%s', %s)"
-#            % (item["sku"], item["cantidad"])
-#        )
-#    con.commit()
-#    return "ok"
+    guardar_carga(datos["items"])
+    return "ok"
 
         # Los ? mandan los valores a[parte y SQLite nunca los lee como parte del SQL
-    with closing(db()) as con:
-        for item in datos["items"]:
-                con.execute(
-                        "INSERT INTO existencias VALUES (?, ?)",
-                        (item["sku"], item["cantidad"]),
-                )
-        con.commit()
     return "ok"
 
 #REEMPLAZE ESTO DE FORMA COMPLETA
@@ -149,7 +77,7 @@ def diagnostico():
         host=request.args.get("host","catalogo")
 
         # esto va a buscar conincidencias exactas en la lista
-        puerto=LISTA_SERVICIOS.get(host)
+        puerto=config.LISTA_SERVICIOS.get(host)
         if puerto is None:
                 return jsonify({"error": "host no permitido"}), 400
 
@@ -179,7 +107,7 @@ def diagnostico():
 def precio(sku):
     try:
         # P7: máximo 2 segundos, y los certificados se revisan otra vez
-        r = requests.get(CATALOGO_URL, timeout=2)
+        r = requests.get(config.CATALOGO_URL, timeout=2)
         r.raise_for_status()
         productos = r.json()
     # P8: solo atrapo los errores esperados y los dejo en la bitácora
