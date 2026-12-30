@@ -1,0 +1,13 @@
+NAME                     IMAGE                                                                     COMMAND                  SERVICE         CREATED         STATUS                   PORTS
+tienda-alertmanager-1    prom/alertmanager:v0.35.1                                                 "/bin/alertmanager -…"   alertmanager    3 days ago      Up 3 days                127.0.0.1:9093->9093/tcp
+tienda-blackbox-1        prom/blackbox-exporter:v0.30.0                                            "/bin/blackbox_expor…"   blackbox        3 days ago      Up 3 days                9115/tcp
+tienda-catalogo-1        sha256:139baf20c6503625ef89d25481888c184261bf01b913f812c4e7617928c70579   "python -u app.py"       catalogo        3 days ago      Up 3 days (healthy)      5000/tcp
+tienda-inventario-1      tienda-inventario:1.0.0                                                   "gunicorn --config g…"   inventario      2 minutes ago   Up 2 minutes (healthy)   7000/tcp
+tienda-node-exporter-1   prom/node-exporter:v1.13.1                                                "/bin/node_exporter …"   node-exporter   3 days ago      Up 3 days                9100/tcp
+tienda-prometheus-1      prom/prometheus:v3.17.0                                                   "/bin/prometheus --c…"   prometheus      3 days ago      Up 3 days                127.0.0.1:9090->9090/tcp
+tienda-receptor-1        sha256:7e7aeef8adbcddfeaa69a1da048944e353ea541bcd745949b178d96946ff7fce   "python -u app.py"       receptor        3 days ago      Up 3 days (healthy)      9000/tcp
+tienda-web-1             sha256:f8472284b320214d2119b82d649d1e83563816a5c299ebee896d287a2bdc996a   "python -u app.py"       web             3 days ago      Up 3 days (healthy)      0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+== Destinos del trabajo tienda ==
+web http://web:8080/metrics up
+catalogo http://catalogo:5000/metrics up
+inventario http://inventario:7000/metrics up
