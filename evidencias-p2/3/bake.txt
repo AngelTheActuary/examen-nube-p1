@@ -1,0 +1,269 @@
+{
+  "group": {
+    "default": {
+      "targets": [
+        "base",
+        "catalogo",
+        "enrutador",
+        "inventario",
+        "web"
+      ]
+    }
+  },
+  "target": {
+    "base": {
+      "context": "servicios/base",
+      "dockerfile": "Dockerfile",
+      "args": {
+        "CREADO": "2026-12-30T14:49:39-06:00",
+        "REVISION": "a42237f",
+        "VERSION": "1.0.0"
+      },
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-30T14:49:39-06:00",
+        "org.opencontainers.image.revision": "a42237f",
+        "org.opencontainers.image.source": "https://github.com/AngelTheActuary/examen-nube-p1",
+        "org.opencontainers.image.version": "1.0.0"
+      },
+      "tags": [
+        "ghcr.io/angeltheactuary/tienda-base:1.0.0"
+      ],
+      "cache-from": [
+        {
+          " scope": "base",
+          "type": "gha"
+        },
+        {
+          " scope": "catalogo",
+          "type": "gha"
+        },
+        {
+          " scope": "web",
+          "type": "gha"
+        },
+        {
+          " scope": "enrutador",
+          "type": "gha"
+        },
+        {
+          " scope": "inventario",
+          "type": "gha"
+        }
+      ],
+      "cache-to": [
+        {
+          " mode": "max",
+          " scope": "base",
+          "type": "gha"
+        }
+      ],
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    "catalogo": {
+      "context": "servicios/catalogo",
+      "contexts": {
+        "base": "target:base"
+      },
+      "dockerfile": "Dockerfile",
+      "args": {
+        "BASE": "base"
+      },
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-30T14:49:39-06:00",
+        "org.opencontainers.image.revision": "a42237f",
+        "org.opencontainers.image.source": "https://github.com/AngelTheActuary/examen-nube-p1",
+        "org.opencontainers.image.version": "1.0.0"
+      },
+      "tags": [
+        "ghcr.io/angeltheactuary/tienda-catalogo:1.0.0"
+      ],
+      "cache-from": [
+        {
+          " scope": "base",
+          "type": "gha"
+        },
+        {
+          " scope": "catalogo",
+          "type": "gha"
+        },
+        {
+          " scope": "web",
+          "type": "gha"
+        },
+        {
+          " scope": "enrutador",
+          "type": "gha"
+        },
+        {
+          " scope": "inventario",
+          "type": "gha"
+        }
+      ],
+      "cache-to": [
+        {
+          " mode": "max",
+          " scope": "catalogo",
+          "type": "gha"
+        }
+      ],
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    "enrutador": {
+      "context": "servicios/enrutador",
+      "contexts": {
+        "base": "target:base"
+      },
+      "dockerfile": "Dockerfile",
+      "args": {
+        "BASE": "base"
+      },
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-30T14:49:39-06:00",
+        "org.opencontainers.image.revision": "a42237f",
+        "org.opencontainers.image.source": "https://github.com/AngelTheActuary/examen-nube-p1",
+        "org.opencontainers.image.version": "1.0.0"
+      },
+      "tags": [
+        "ghcr.io/angeltheactuary/tienda-enrutador:1.0.0"
+      ],
+      "cache-from": [
+        {
+          " scope": "base",
+          "type": "gha"
+        },
+        {
+          " scope": "catalogo",
+          "type": "gha"
+        },
+        {
+          " scope": "web",
+          "type": "gha"
+        },
+        {
+          " scope": "enrutador",
+          "type": "gha"
+        },
+        {
+          " scope": "inventario",
+          "type": "gha"
+        }
+      ],
+      "cache-to": [
+        {
+          "mode": "max",
+          "scope": "enrutador",
+          "type": "gha"
+        }
+      ],
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    "inventario": {
+      "context": "servicios/inventario",
+      "dockerfile": "Dockerfile",
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-30T14:49:39-06:00",
+        "org.opencontainers.image.revision": "a42237f",
+        "org.opencontainers.image.source": "https://github.com/AngelTheActuary/examen-nube-p1",
+        "org.opencontainers.image.title": "tienda-inventario",
+        "org.opencontainers.image.version": "1.0.0"
+      },
+      "tags": [
+        "ghcr.io/angeltheactuary/tienda-inventario:1.0.0"
+      ],
+      "cache-from": [
+        {
+          " scope": "base",
+          "type": "gha"
+        },
+        {
+          " scope": "catalogo",
+          "type": "gha"
+        },
+        {
+          " scope": "web",
+          "type": "gha"
+        },
+        {
+          " scope": "enrutador",
+          "type": "gha"
+        },
+        {
+          " scope": "inventario",
+          "type": "gha"
+        }
+      ],
+      "cache-to": [
+        {
+          " mode": "max",
+          " scope": "inventario",
+          "type": "gha"
+        }
+      ],
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    "web": {
+      "context": "servicios/web",
+      "contexts": {
+        "base": "target:base"
+      },
+      "dockerfile": "Dockerfile",
+      "args": {
+        "BASE": "base"
+      },
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-30T14:49:39-06:00",
+        "org.opencontainers.image.revision": "a42237f",
+        "org.opencontainers.image.source": "https://github.com/AngelTheActuary/examen-nube-p1",
+        "org.opencontainers.image.version": "1.0.0"
+      },
+      "tags": [
+        "ghcr.io/angeltheactuary/tienda-web:1.0.0"
+      ],
+      "cache-from": [
+        {
+          " scope": "base",
+          "type": "gha"
+        },
+        {
+          " scope": "catalogo",
+          "type": "gha"
+        },
+        {
+          " scope": "web",
+          "type": "gha"
+        },
+        {
+          " scope": "enrutador",
+          "type": "gha"
+        },
+        {
+          " scope": "inventario",
+          "type": "gha"
+        }
+      ],
+      "cache-to": [
+        {
+          "mode": "max",
+          "scope": "web",
+          "type": "gha"
+        }
+      ],
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    }
+  }
+}
