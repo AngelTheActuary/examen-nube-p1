@@ -48,5 +48,5 @@ Nota: el contenedor heredado todavía corre como `root`, por lo que si alguien l
 En la revisión encontré una API key escrita en el código del servicio `inventario` con terminación en `-PRODUCCION`
 
 * **Dónde estuvo:** La llave estuvo en `servicios/inventario/app.py` y en `servicios/inventario/Dockerfile`
-* **Desde cuando: ** Desde el día 26 de Dic a las 23:32 cuándo se subió `app.py` al repositorio
-* **Acción tomada: ** Como estuvo el historial de este repositorio es público y se comprometió la llave, pues la eliminé del código y del `Dockerfile` y el servicio lee la llave desde un archivo externo y la variable donde lo lee se llama `API_KEY_FILE`, esta llave vieja que fue expuesta no se puede reutilizar y cuando se queira egenerar una nueva para montar un desplique se debe generar de forma secreta fuera del repositorio y no exponerla
+* **Desde cuando:** Desde el día 26 de Dic a las 23:32 cuándo se subió `app.py` al repositorio
+* **Acción tomada:** Como estuvo el historial de este repositorio es público y se comprometió la llave, pues la eliminé del código y del `Dockerfile` y el servicio lee la llave desde un archivo externo y la variable donde lo lee se llama `API_KEY_FILE`, esta llave vieja que fue expuesta no se puede reutilizar y cuando se queira egenerar una nueva para montar un desplique se debe generar de forma secreta fuera del repositorio y no exponerla

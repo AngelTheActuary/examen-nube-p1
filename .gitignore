@@ -19,3 +19,5 @@ crash.log
 *.tfplan
 __pycache__/
 *.pyc
+# Secretos de Compose: nunca se suben
+secretos/

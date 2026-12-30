@@ -45,6 +45,23 @@ services:
     networks: [interna]
     profiles: [monitoreo]
 
+# Se agregó esto en la segunda parte del examen en el punto 2.5
+  inventario:
+    <<: *comunes
+    build: ./servicios/inventario
+    image: tienda-inventario:1.0.0
+    networks: [interna]
+    environment:
+      API_KEY_FILE: /run/secrets/inventario_api_key
+      DB_RUTA: /datos/inventario.db
+      CATALOGO_URL: http://catalogo:5000
+    secrets: [inventario_api_key]
+    volumes:
+      - inv-datos:/datos
+    depends_on:
+      catalogo:
+        condition: service_healthy
+
   prometheus:
     <<: *comunes
     image: prom/prometheus:v3.17.0
@@ -104,5 +121,11 @@ networks:
   frontal:
   interna:
 
+# Se agreggó en la segunda parte del examen en el putno 2.5
 volumes:
   prom-datos:
+  inv-datos:
+
+secrets:
+  inventario_api_key:
+    file: ./secretos/inventario_api_key
