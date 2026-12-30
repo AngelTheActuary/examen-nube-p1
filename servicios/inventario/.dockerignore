@@ -5,5 +5,8 @@
 # lista permitida aquí las pruebas y bases locales nunca van a entrar
 *
 !app.py
+!config.py
+!datos.py
+!rutas.py
 !gunicorn.conf.py
 !requirements.txt

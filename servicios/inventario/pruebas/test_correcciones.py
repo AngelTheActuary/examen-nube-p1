@@ -12,9 +12,15 @@ import os
 from contextlib import closing
 # end p6
 
+# agregué estas dos librerías en 2.4
+import ast
+import runpy
+# -- 
+
 import pytest
 import runpy
 import config
+import requests
 import datos as almacen
 import app as inventario
 
@@ -176,7 +182,7 @@ def test_p3_todo_o_nada(cliente):
     assert cliente.get("/existencias/A1").get_json()["cantidad"] == 0
 
 # P4: es para revisar la llave en app.py y en el Dockerfile
-@pytest.mark.parametrize("archivo", ["app.py", "config.py", "Dockerfile"])
+@pytest.mark.parametrize("archivo", ["app.py", "config.py", "datos.py", "rutas.py", "Dockerfile"])
 def test_p4_llave_fuera_del_repositorio(archivo):
         # Para leer el archivo como texto y la busco para no dehjarle en el test
         texto = (Path(inventario.__file__).parent / archivo).read_text()
@@ -278,9 +284,9 @@ def test_p7_limite_de_tiempo(cliente, monkeypatch):
 
     def catalogo_falso(url, **kwargs):
         opciones.append(kwargs)
-        raise inventario.requests.Timeout("tardó demasiado")
+        raise requests.Timeout("tardó demasiado")
 
-    monkeypatch.setattr(inventario.requests, "get", catalogo_falso)
+    monkeypatch.setattr(requests, "get", catalogo_falso)
     cliente.get("/precio/1")
 
     assert opciones == [{"timeout": 2}]
@@ -301,7 +307,7 @@ def test_p8_sku_desconocido(cliente, monkeypatch):
             return [{"id": 1, "nombre": "Cuaderno", "precio": 45}]
 
     monkeypatch.setattr(
-        inventario.requests, "get", lambda url, **kwargs: CatalogoFalso()
+        requests, "get", lambda url, **kwargs: CatalogoFalso()
     )
     assert cliente.get("/precio/999").status_code == 404
 
@@ -323,7 +329,25 @@ def test_falta_variable(variable, monkeypatch):
 
 # 2.4: el SQL va a estar datos.py
 def test_sql_solo_en_datos():
-    texto = (CARPETA / "app.py").read_text(encoding="utf-8")
+    texto = (CARPETA / "rutas.py").read_text(encoding="utf-8")
 
     for prohibido in ["sqlite3", "SELECT", "INSERT", "CREATE TABLE"]:
-        assert prohibido not in texto, f"Aún hay {prohibido} en app.py"
+        assert prohibido not in texto, f"Aún hay {prohibido} en rutas.py"
+
+# 2.4: ninguna función debe pasar de 30 líneas
+@pytest.mark.parametrize("archivo", ["app.py", "config.py", "datos.py", "rutas.py"])
+def test_funciones_cortas(archivo):
+    # ast lee el código como un árbol, sin ejecutarlo
+    arbol = ast.parse((CARPETA / archivo).read_text(encoding="utf-8"))
+
+    for nodo in ast.walk(arbol):
+        if isinstance(nodo, ast.FunctionDef):
+            largo = nodo.end_lineno - nodo.lineno + 1
+            assert largo <= 30, f"{nodo.name} tiene {largo} líneas"
+
+
+# 2.4: app.py solo arma el servicio; las rutas y el SQL viven en otro lado
+def test_app_solo_es_entrada():
+    texto = (CARPETA / "app.py").read_text(encoding="utf-8")
+
+    assert ".route(" not in texto

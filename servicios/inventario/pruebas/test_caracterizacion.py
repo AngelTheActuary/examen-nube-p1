@@ -3,6 +3,7 @@
 # Propósito: Pruebas de caracterización para fijar la función de inventario
 
 import config
+import requests
 import app as inventario
 
 CARGA_EJEMPLO = "items:\n  - sku: A1\n    cantidad: 5\n"
@@ -74,7 +75,7 @@ def test_precio_encontrado(cliente, monkeypatch):
         def simular_get(*args, **kwargs):
                 return RespuestaFalsa()
 
-        monkeypatch.setattr(inventario.requests, "get", simular_get)
+        monkeypatch.setattr(requests, "get", simular_get)
 
         respuesta = cliente.get("/precio/1")
         datos = respuesta.get_json()
