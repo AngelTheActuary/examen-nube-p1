@@ -26,7 +26,7 @@ WORKDIR /app
 
 # Se ocpia lo que se necesita desde builder + el código
 COPY --from=builder /venv /venv
-COPY app.py config.py datos.py rutas.py gunicorn.conf.py ./
+COPY app.py config.py datos.py metricas.py rutas.py gunicorn.conf.py ./
 
 USER 10001
 EXPOSE 7000

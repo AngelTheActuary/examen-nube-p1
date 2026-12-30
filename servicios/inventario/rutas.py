@@ -10,6 +10,7 @@ import yaml
 from flask import Blueprint, current_app, jsonify, request
 
 import config
+import metricas
 from datos import guardar_carga, leer_existencias
 
 rutas = Blueprint("rutas", __name__)
@@ -25,9 +26,9 @@ def buscar_error(carga):
                 if not isinstance(item.get("sku"), str):
                         return "sku inválido"
                 cantidad=item.get("cantidad")
-        # como nota para mí (omega) en python int cuenta como bool
-        if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 0:
-                return "cantidad inválida"
+                # True también cuenta como int en Python, por eso descarto bool aparte
+                if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 0:
+                        return "cantidad inválida"
 
         return None
 
@@ -83,8 +84,10 @@ def precio(sku):
         r = requests.get(config.CATALOGO_URL, timeout=2)
         r.raise_for_status()
         productos = r.json()
+        metricas.anotar_catalogo(True)
     # P8: solo atrapo los errores esperados y los dejo en la bitácora
     except (requests.RequestException, ValueError) as error:
+        metricas.anotar_catalogo(False)
         current_app.logger.warning("catalogo no disponible: %s", error)
         return jsonify({"error": "catalogo no disponible"}), 502
     for p in productos:
@@ -96,3 +99,8 @@ def precio(sku):
 @rutas.route("/salud")
 def salud():
         return "ok"
+
+# 2.5: Prometheus la lee cada 10 segundos
+@rutas.route("/metrics")
+def metrics():
+    return metricas.texto(), 200, {"Content-Type": "text/plain; version=0.0.4"}

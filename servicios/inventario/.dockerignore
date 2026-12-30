@@ -7,6 +7,7 @@
 !app.py
 !config.py
 !datos.py
+!metricas.py
 !rutas.py
 !gunicorn.conf.py
 !requirements.txt

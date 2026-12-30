@@ -4,11 +4,13 @@
 
 from flask import Flask
 
+import metricas
 from datos import crear_esquema
 from rutas import rutas
 
 app = Flask(__name__)
 app.register_blueprint(rutas)
+app.after_request(metricas.contar)
 
 # Se ejecuta una sola vez, al arrancar
 crear_esquema()

@@ -14,6 +14,7 @@ from contextlib import closing
 
 # agregué estas dos librerías en 2.4
 import ast
+from multiprocessing import get_context
 import runpy
 # -- 
 
@@ -22,6 +23,7 @@ import runpy
 import config
 import requests
 import datos as almacen
+import metricas
 import app as inventario
 
 # Carpeta donde viven app.py, el Dockerfile y gunicorn.conf.py
@@ -351,3 +353,59 @@ def test_app_solo_es_entrada():
     texto = (CARPETA / "app.py").read_text(encoding="utf-8")
 
     assert ".route(" not in texto
+
+# 2.5 Sumar 1 al contador por código HTTP sin contar /salud ni /metrics
+def test_metricas_cuentan_por_codigo(cliente):
+        # Aqui se van a guardar cuántos 404 había nates de empezar la prueba
+        antes = metricas.SOLICITUDES[404]
+
+        # se pide una ruta que no existe (va a sumar un 404)
+        cliente.get("/ruta-que-no-existe")
+        # salud y /metrics no se deben contar en las méticas
+        cliente.get("/salud")
+        respuesta=cliente.get("/metrics")
+
+        # checa que el contador subió exactamente en 1
+        assert metricas.SOLICITUDES[404]==antes+1
+        # checar que /metrics respondió bien (200 OK)
+        assert respuesta.status_code==200
+        # checar que el texto de salida traiga la metrica con el número nuevo
+        assert f'tienda_solicitudes_total{{codigo="404"}}'
+        # checar que venga el encabezado TYPE de prometheus como counter
+        assert "# TYPE tienda_solicitudes_total counter" in respuesta.text
+
+# 2.5 Cuándo el catalogo no responda, la metrica de dependendencia debe marcar 0
+def test_metricas_dependencia(cliente):
+        # se consulta un prevcio (como en pruebas de la red se encuentra apagado el cátalogo va a fallar"
+        cliente.get("/precio/1")
+
+        # se va a pedir /metrics y verificar que reporte la dependencia abajo (0)
+        assert "tienda_dependencia_arriba 0" in cliente.get("/metrics").text
+
+# 2.5 como gunicorn corre con 2 workers , se cehca que ambos compartan el mismo contador
+def test_metricas_compartidas_entre_procesos(cliente):
+        # se guarda el valor actual antes de lanzar el otro proceso
+        antes=metricas.SOLICITUDES[404]
+
+        # se cra un subproceso con un fork que pega a una trita inexistente (generara un 404)
+        proceso=get_context("fork").Process(target=cliente.get, args=("/no-existe",))
+        proceso.start()
+        proceso.join() # se va a esperar a que el proceso hijo termine antes de revisar
+
+        # aunque el 404 ocurrió en el otro porceso , aquí se debería ver el +1
+        assert metricas.SOLICITUDES[404]==antes+1
+
+# P1: la cantidad se revisa en todos los artículos, no solo en el último
+@pytest.mark.parametrize("cuerpo, codigo", [
+    ("items:\n  - sku: A1\n    cantidad: -5\n  - sku: B2\n    cantidad: 3\n", 400),
+    ("items: []\n", 200),
+], ids=["primero_malo", "lista_vacia"])
+def test_p1_revisa_todos(cliente, cuerpo, codigo):
+    respuesta = cliente.post(
+        "/carga",
+        data=cuerpo,
+        headers={"X-Api-Key": config.API_KEY},
+        content_type="application/yaml",
+    )
+
+    assert respuesta.status_code == codigo
