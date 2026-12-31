@@ -26,3 +26,23 @@ Pues se ve el cambio en el tamaño y en la limpieza de la imagen final, por jemp
 
 ## 2-P4 ¿Validar o parametrizar?
 Primero se deve parametruizar y luego se debe complementar con validar, es fácil de de bloquear con la valudaci ó n ya que depende de cadenas de texto, pero cuando se parametriza el molto de la base de datos va a tratarlo como un dato evutandi una inyección SQL
+
+## PRGEUNTAS DE LA SECCIÓN 3.
+
+## 3-P1¿Por qué exec "$@" al final del arranque y qué pasaría con SIGTERM sin él?
+
+Porque exec @ reemplaza el script de arranque `entrypoint.sh` por el que es el comando del servicio y heredando el PID1 en el contenedor, cuandpo hice la prueba con `alpine`, con `exec` el proceso qeudó como PID1 y sin `exec` el shell quedó como PID1 y el proceso real quedó en `PID7` (un hijo)
+
+Sin `exec` cuando Dpcker envíe un SIGTERM para detener el contenedor la señal le va a llegar al shell pero no a la aplicacióñ y esp va a provpocar que no sepa dónde cerrar conexiones ni va a hacer un apagado ordenado.
+
+## 3-P2 ¿Qué diferencia hay entre fijar una imagen por etiqueta y por digest? ¿Cuál puede cambiar sin que cambie tu archivo?
+
+UNa etiqueta es un nombre que apunta a un manifiesto de imagen, alguién puede compilar y publicat una imagen bajo la misma etiqueta y esta se puede sobreescribir, pero con digest como es un hash que tiene encriptado el contenido, se ve irrepetible.
+
+Lo que cambia sin necesidad de que cambie el archivo es la etoqueta, por eso en compose se fijaron las imagenes y si se vuelve a desplegar el archivo, el Docker va a decsragar los mismos bytes.
+
+## 3-P3 ¿Qué diferencia práctica hay entre un secreto de Compose y una variable de entorno?
+
+Una variable de entorno va estar disponible para todo el proceo y cualquier subproceso que se lance y esta puede quedar expuesta en las salidas de los docker inspect, los compose, los environ y en los logs o reportes de eerrores.
+
+Un secreto de compose se monta como un archivo `tmpfs` (arhivo en memoria) dentro de cntenedor con permisos restringidos y estos no forman parte del entorno del proceso, eso va a evitar que las credenciales o las llaves se filtren dentro de `docker inspect`.
