@@ -34,7 +34,7 @@ TRIVY := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7
 # Lista de imagenes
 IMAGENES := base catalogo web inventario
 
-.PHONY: va a ayudar a contruir probar auditar verificar arriba abajo publicar limpiar
+.PHONY: ayuda construir probar auditar verificar arriba abajo publicar limpiar
 
 ########### TAREAS DEL PROYECTO ###########
 
