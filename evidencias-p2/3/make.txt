@@ -1,0 +1,20 @@
+Versión: 1.0.0-67-g3de263c
+  ayuda      Va a mostrar esta lista
+  construir  Construye las imágenes para esta máquina
+  probar     Ejecutará las pruebas de inventario
+  auditar    Busca vulnerabilidades altas y críticas con parche
+  verificar  Este revisa Compose, Prometheus, Alertmanager y Terraform
+  arriba     Levanta la tienda y el monitoreo
+  abajo      Apaga pero conservando los datos
+  publicar   Publica las imágenes en ghcr.io
+  limpiar    Borrará las imágenes de esta versión y cachés, conservando los datos
+./verificar.sh
+OK: compose config
+OK: promtool check config
+OK: promtool check rules
+OK: promtool test rules
+OK: amtool check-config
+OK: terraform fmt
+OK: terraform init
+OK: terraform validate
+Fallas: 0

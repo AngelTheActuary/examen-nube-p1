@@ -1,0 +1,10 @@
+== Correcto ==
+{"servicio":"web", "version":"1.0.0", "revision":"36fd1b8"}
+el servicio tomó el control
+codigo: 0
+== Variable faltante ==
+Error:, falta una variable que es obligatoria: CATALOGO_URL
+codigo: 64
+== Dependencia ausente ==
+Error: No responde la dependencia: catalogo:5000
+codigo: 69

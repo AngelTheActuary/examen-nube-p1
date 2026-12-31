@@ -1,14 +1,12 @@
-# Autor: OMEGA
-# Fecha: 2026-12-15
-# Proposito: imagen del servicio web
-FROM python:3.12.12-alpine
-LABEL org.opencontainers.image.title="web" \
-      org.opencontainers.image.source="https://github.com/AngelTheActuary/examen-nube-p1"
-WORKDIR /app
-RUN adduser -D -H -u 10001 app
+# Autor: Omega
+# Fecha: 2026-12-30
+# Propósito: Imagen del servicio web, a partir de la base común
+ARG BASE=tienda-base:1.0.0
+FROM ${BASE}
+
+LABEL org.opencontainers.image.title="tienda-web"
+ENV SERVICIO=web PORT=8080
+
 COPY app.py .
-USER 10001
 EXPOSE 8080
-HEALTHCHECK --interval=10s --timeout=2s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/salud || exit 1
-CMD ["python", "-u", "app.py"]
+CMD ["python", "app.py"]

@@ -1,6 +1,6 @@
 # Autor: OMEGA
 # Fecha: 2026-12-15
-# Proposito: valida configuraciones, construye imagenes y publica en ECR por OIDC
+# Propósito: Validar las configuraciones y construir las imagenes
 
 name: ci
 
@@ -9,6 +9,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: "0 12 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -21,6 +23,8 @@ concurrency:
 env:
   PROM_IMG: prom/prometheus:v3.17.0
   AM_IMG: prom/alertmanager:v0.35.1
+  TRIVY_IMG: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  PIP_AUDIT_VER: "2.10.1"
 
 jobs:
   validar:
@@ -68,8 +72,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+    # en 3.6 agregué esto
+      - uses: docker/setup-buildx-action@v4
+
       - name: construir imagen
-        run: docker build -t "${{ matrix.servicio }}:ci" "servicios/${{ matrix.servicio }}"
+        env:
+          SERVICIO: ${{ matrix.servicio }}
+        run: |
+          # receptor no usa la imagen base
+          if [ "$SERVICIO" = receptor ]; then
+            docker buildx build --load -t receptor:ci servicios/receptor
+          else
+            docker buildx bake -f docker-bake.hcl --load \
+              --set '*.platform=linux/amd64' --set "$SERVICIO.tags=$SERVICIO:ci" "$SERVICIO"
+          fi
+
 
       - name: arrancar y esperar healthy
         run: |
@@ -84,50 +101,81 @@ jobs:
           docker logs prueba
           exit 1
 
-  publicar:
-    needs: construir
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  auditar:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions:
-      id-token: write
-      contents: read
     steps:
       - uses: actions/checkout@v4
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - name: pip-audit
+        run: pipx run "pip-audit==$PIP_AUDIT_VER" -r servicios/inventario/requirements.txt --disable-pip --desc off
+
+      - name: construir inventario
+        run: |
+          docker build -t inventario:ci servicios/inventario
+          docker save inventario:ci -o "$RUNNER_TEMP/inventario.tar"
+
+      - name: trivy
+        run: |
+          # Imagen de Trivy (usa la variable definida en el workflow)
+          IMAGEN_TRIVY="$TRIVY_IMG"
+
+          # Carpeta temporal donde se guardó el .tar de la imagen
+          CARPETA_TEMP="$RUNNER_TEMP"
+
+          # Ejecutar Trivy en un contenedor temporal para escanear inventario.tar
+          # --scanners vuln   -> solo busca vulnerabilidades
+          # --severity        -> solo reporta HIGH y CRITICAL
+          # --ignore-unfixed  -> ignora las que todavía no tienen parche
+          # --exit-code 1     -> hace fallar el workflow si encuentra alguna
+          docker run --rm \
+            -v "$CARPETA_TEMP:/datos" \
+            "$IMAGEN_TRIVY" \
+            image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --input /datos/inventario.tar
+
+# LOA AGREGUÉ EN 3.5
+  publicar:
+    needs: [construir, auditar]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          fetch-depth: 0
 
-      - uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
 
-      - name: construir, subir y resumir
+      # Entrega a buildx el acceso a la caché de GitHub Actions
+      - uses: crazy-max/ghaction-github-runtime@v4
+
+      - name: entrar a ghcr.io
         env:
-          REGISTRO: ${{ vars.ECR_REGISTRY }}
-          ETIQUETA: ${{ github.sha }}
-        run: |
-          echo "## Imagenes publicadas" >> "$GITHUB_STEP_SUMMARY"
-          for s in catalogo web; do
-            img="$REGISTRO/tienda/$s:$ETIQUETA"
-            if docker manifest inspect "$img" > /dev/null 2>&1; then
-              echo "$s:$ETIQUETA ya existe; con IMMUTABLE no se sobrescribe" | tee -a "$GITHUB_STEP_SUMMARY"
-              continue
-            fi
-            docker build -t "$img" "servicios/$s"
-            docker push "$img"
-            digest="$(docker inspect -f '{{index .RepoDigests 0}}' "$img" | cut -d@ -f2)"
-            echo "- tienda/$s: etiqueta \`$ETIQUETA\`, digest \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
-          done
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
-      - name: resultados del escaneo
-        env:
-          ETIQUETA: ${{ github.sha }}
+      - name: construir y publicar
         run: |
-          echo "## Hallazgos del escaneo por severidad" >> "$GITHUB_STEP_SUMMARY"
-          for s in catalogo web; do
-            aws ecr wait image-scan-complete --repository-name "tienda/$s" --image-id imageTag="$ETIQUETA"
-            conteo="$(aws ecr describe-image-scan-findings --repository-name "tienda/$s" --image-id imageTag="$ETIQUETA" \
-              --query 'imageScanFindings.findingSeverityCounts' --output json)"
-            echo "- tienda/$s: \`$conteo\`" >> "$GITHUB_STEP_SUMMARY"
-          done
+          VERSION="$(git describe --tags --match 'v*' | sed 's/^v//')"
+          REVISION="$(git rev-parse --short HEAD)"
+          CREADO="$(git log -1 --format=%cI)"
+          export VERSION REVISION CREADO
+          docker buildx bake -f docker-bake.hcl --push --sbom=true --provenance=mode=max \
+            --metadata-file "$RUNNER_TEMP/imagenes.json" base catalogo web inventario
+
+      - name: resumen
+        run: |
+          {
+            echo "| Imagen | Digest |"
+            echo "|---|---|"
+            jq -r 'to_entries[] | select(.value["containerimage.digest"]?) | "| \(.value["image.name"]) | \(.value["containerimage.digest"]) |"' "$RUNNER_TEMP/imagenes.json"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,140 @@
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+Found 77 known vulnerabilities in 9 packages
+Name     Version   ID               Fix Versions  Aliases
+-------- --------- ---------------- ------------- ----------------------------------------------------
+flask    2.2.2     PYSEC-2023-62    2.2.5,2.3.2   CVE-2023-30861, GHSA-m2qf-hxjv-5gpq
+flask    2.2.2     PYSEC-2023-62    2.2.5,2.3.2   CVE-2023-30861, GHSA-m2qf-hxjv-5gpq
+flask    2.2.2     PYSEC-2026-2151  3.1.3         GHSA-68rp-wp8r-4726, CVE-2026-27205
+flask    2.2.2     PYSEC-2026-2151  3.1.3         GHSA-68rp-wp8r-4726, CVE-2026-27205
+werkzeug 2.2.2     PYSEC-2023-57    2.2.3         GHSA-px8h-6qxv-m22q, CVE-2023-23934
+werkzeug 2.2.2     PYSEC-2023-58    2.2.3         CVE-2023-25577, GHSA-xg9f-g7g7-2323
+werkzeug 2.2.2     PYSEC-2023-58    2.2.3         CVE-2023-25577, GHSA-xg9f-g7g7-2323
+werkzeug 2.2.2     PYSEC-2023-57    2.2.3         GHSA-px8h-6qxv-m22q, CVE-2023-23934
+werkzeug 2.2.2     PYSEC-2023-221   2.3.8,3.0.1   GHSA-hrfv-mqp8-q5rw, CVE-2023-46136
+werkzeug 2.2.2     PYSEC-2023-221   2.3.8,3.0.1   GHSA-hrfv-mqp8-q5rw, CVE-2023-46136
+werkzeug 2.2.2     PYSEC-2026-2043  3.0.3         CVE-2024-34069, GHSA-2g68-c3qc-8985
+werkzeug 2.2.2     PYSEC-2026-2045  3.0.6         CVE-2024-49766, GHSA-f9vj-2wh5-fj8j
+werkzeug 2.2.2     PYSEC-2026-1860  3.0.6         GHSA-q34m-jh98-gwm2, CVE-2024-49767, PYSEC-2026-3417
+werkzeug 2.2.2     PYSEC-2026-2046  3.1.4         CVE-2025-66221, GHSA-hgf8-39gv-g3f2
+werkzeug 2.2.2     PYSEC-2026-2044  3.1.5         CVE-2026-21860, GHSA-87hc-h4r5-73f7
+werkzeug 2.2.2     PYSEC-2026-2320  3.1.6         GHSA-29vq-49wr-vm6x, CVE-2026-27199
+werkzeug 2.2.2     PYSEC-2026-2046  3.1.4         CVE-2025-66221, GHSA-hgf8-39gv-g3f2
+werkzeug 2.2.2     PYSEC-2026-2045  3.0.6         CVE-2024-49766, GHSA-f9vj-2wh5-fj8j
+werkzeug 2.2.2     PYSEC-2026-2044  3.1.5         CVE-2026-21860, GHSA-87hc-h4r5-73f7
+werkzeug 2.2.2     PYSEC-2026-2043  3.0.3         CVE-2024-34069, GHSA-2g68-c3qc-8985
+werkzeug 2.2.2     PYSEC-2026-2320  3.1.6         GHSA-29vq-49wr-vm6x, CVE-2026-27199
+werkzeug 2.2.2     PYSEC-2026-3417  3.0.6         GHSA-q34m-jh98-gwm2, CVE-2024-49767
+werkzeug 2.2.2     PYSEC-2026-4312  3.1.9         CVE-2026-102598, GHSA-g6x2-hccm-hh4m
+jinja2   3.1.2     PYSEC-2026-1473  3.1.3         CVE-2024-22195, GHSA-h5c8-rqwp-cp95
+jinja2   3.1.2     PYSEC-2026-1474  3.1.4         GHSA-h75v-3vvj-5mfj, CVE-2024-34064
+jinja2   3.1.2     PYSEC-2026-1475  3.1.5         GHSA-q2x7-8rv6-6q7h, CVE-2024-56326
+jinja2   3.1.2     PYSEC-2026-1472  3.1.5         GHSA-gmj6-6f8f-6699, CVE-2024-56201
+jinja2   3.1.2     PYSEC-2026-1471  3.1.6         GHSA-cpwx-vrp4-4pq7, CVE-2025-27516
+jinja2   3.1.2     PYSEC-2026-1473  3.1.3         CVE-2024-22195, GHSA-h5c8-rqwp-cp95
+jinja2   3.1.2     PYSEC-2026-1471  3.1.6         GHSA-cpwx-vrp4-4pq7, CVE-2025-27516
+jinja2   3.1.2     PYSEC-2026-1474  3.1.4         GHSA-h75v-3vvj-5mfj, CVE-2024-34064
+jinja2   3.1.2     PYSEC-2026-1475  3.1.5         GHSA-q2x7-8rv6-6q7h, CVE-2024-56326
+jinja2   3.1.2     PYSEC-2026-1472  3.1.5         GHSA-gmj6-6f8f-6699, CVE-2024-56201
+pyyaml   5.3.1     PYSEC-2021-142   5.4           CVE-2020-14343, GHSA-8q59-q68h-6hv4
+pyyaml   5.3.1     PYSEC-2021-142   5.4           CVE-2020-14343, GHSA-8q59-q68h-6hv4
+requests 2.25.1    PYSEC-2023-74    2.31.0        GHSA-j8r2-6x86-q33q, CVE-2023-32681
+requests 2.25.1    PYSEC-2023-74    2.31.0        GHSA-j8r2-6x86-q33q, CVE-2023-32681
+requests 2.25.1    PYSEC-2026-1873  2.32.0        CVE-2024-35195, GHSA-9wx4-h78v-vm56
+requests 2.25.1    PYSEC-2026-1872  2.32.4        GHSA-9hjg-9r4m-mvj7, CVE-2024-47081
+requests 2.25.1    PYSEC-2026-2275  2.33.0        CVE-2026-25645, GHSA-gc5v-m9x4-r6x2
+requests 2.25.1    PYSEC-2026-1873  2.32.0        CVE-2024-35195, GHSA-9wx4-h78v-vm56
+requests 2.25.1    PYSEC-2026-1872  2.32.4        GHSA-9hjg-9r4m-mvj7, CVE-2024-47081
+requests 2.25.1    PYSEC-2026-2275  2.33.0        CVE-2026-25645, GHSA-gc5v-m9x4-r6x2
+urllib3  1.26.4    PYSEC-2021-108   1.26.5        CVE-2021-33503, GHSA-q2q7-5pp4-w6pg
+urllib3  1.26.4    PYSEC-2021-108   1.26.5        CVE-2021-33503, GHSA-q2q7-5pp4-w6pg
+urllib3  1.26.4    PYSEC-2026-1995  1.26.19,2.2.2 CVE-2024-37891, GHSA-34jh-p97f-mpxf
+urllib3  1.26.4    PYSEC-2023-192   1.26.17,2.0.6 GHSA-v845-jxx5-vc9f, CVE-2023-43804
+urllib3  1.26.4    PYSEC-2023-192   1.26.17,2.0.6 GHSA-v845-jxx5-vc9f, CVE-2023-43804
+urllib3  1.26.4    PYSEC-2023-212   1.26.18,2.0.7 GHSA-g4mx-q9vg-27p4, CVE-2023-45803
+urllib3  1.26.4    PYSEC-2023-212   1.26.18,2.0.7 GHSA-g4mx-q9vg-27p4, CVE-2023-45803
+urllib3  1.26.4    PYSEC-2026-1999  2.5.0         GHSA-pq67-6m6q-mj2v, CVE-2025-50181
+urllib3  1.26.4    PYSEC-2026-1998  2.6.0         CVE-2025-66418, GHSA-gm62-xv2j-4w53
+urllib3  1.26.4    PYSEC-2026-1994  2.6.0         GHSA-2xpw-w6gg-jr37, CVE-2025-66471
+urllib3  1.26.4    PYSEC-2026-1996  2.6.3         CVE-2026-21441, GHSA-38jv-5279-wg99
+urllib3  1.26.4    PYSEC-2026-141   2.7.0         GHSA-qccp-gfcp-xxvc, CVE-2026-44431
+urllib3  1.26.4    PYSEC-2026-141   2.7.0         GHSA-qccp-gfcp-xxvc, CVE-2026-44431
+urllib3  1.26.4    PYSEC-2026-1999  2.5.0         GHSA-pq67-6m6q-mj2v, CVE-2025-50181
+urllib3  1.26.4    PYSEC-2026-1998  2.6.0         CVE-2025-66418, GHSA-gm62-xv2j-4w53
+urllib3  1.26.4    PYSEC-2026-1995  1.26.19,2.2.2 CVE-2024-37891, GHSA-34jh-p97f-mpxf
+urllib3  1.26.4    PYSEC-2026-1994  2.6.0         GHSA-2xpw-w6gg-jr37, CVE-2025-66471
+urllib3  1.26.4    PYSEC-2026-1996  2.6.3         CVE-2026-21441, GHSA-38jv-5279-wg99
+urllib3  1.26.4    PYSEC-2026-4177  2.8.0         GHSA-vxq7-64xx-v4gw, CVE-2026-97689
+urllib3  1.26.4    PYSEC-2026-4175  2.8.0         CVE-2026-97687, GHSA-8988-9cw3-xx77
+idna     2.10      PYSEC-2024-60    3.7           GHSA-jjg7-2v4v-x38h, CVE-2024-3651
+idna     2.10      PYSEC-2024-60    3.7           GHSA-jjg7-2v4v-x38h, CVE-2024-3651
+idna     2.10      PYSEC-2026-215   3.15          CVE-2026-45409, GHSA-65pc-fj4g-8rjx
+idna     2.10      PYSEC-2026-215   3.15          CVE-2026-45409, GHSA-65pc-fj4g-8rjx
+certifi  2020.12.5 PYSEC-2022-42986 2022.12.7     GHSA-43fp-rhv2-5gv8, CVE-2022-23491
+certifi  2020.12.5 PYSEC-2022-42986 2022.12.7     GHSA-43fp-rhv2-5gv8, CVE-2022-23491
+certifi  2020.12.5 PYSEC-2023-135   2023.7.22     CVE-2023-37920, GHSA-xqr8-7jwr-rhp7
+certifi  2020.12.5 PYSEC-2023-135   2023.7.22     CVE-2023-37920, GHSA-xqr8-7jwr-rhp7
+certifi  2020.12.5 PYSEC-2026-4320  2026.10.18    GHSA-6q48-6c7w-9gw2
+certifi  2020.12.5 PYSEC-2026-4320  2026.10.18    GHSA-6q48-6c7w-9gw2
+gunicorn 20.1.0    PYSEC-2026-1434  22.0.0        GHSA-w3h3-4rj7-4ph4, CVE-2024-1135
+gunicorn 20.1.0    PYSEC-2026-1433  22.0.0        CVE-2024-6827, GHSA-hc5x-x2vx-497g
+gunicorn 20.1.0    PYSEC-2026-1434  22.0.0        GHSA-w3h3-4rj7-4ph4, CVE-2024-1135
+gunicorn 20.1.0    PYSEC-2026-1433  22.0.0        CVE-2024-6827, GHSA-hc5x-x2vx-497g
+== trivy: hallazgos por severidad ==
+    243 CRITICAL
+   3159 HIGH
+   3975 LOW
+  10504 MEDIUM
+    622 UNKNOWN
+== trivy: paquetes de Python ==
+certifi	2020.12.5	CVE-2022-23491	MEDIUM	2022.12.07
+certifi	2020.12.5	CVE-2023-37920	HIGH	2023.7.22
+certifi	2020.12.5	CVE-2026-144304	CRITICAL	2026.10.18
+Flask	2.2.2	CVE-2023-30861	HIGH	2.3.2, 2.2.5
+Flask	2.2.2	CVE-2026-27205	LOW	3.1.3
+gunicorn	20.1.0	CVE-2024-1135	HIGH	22.0.0
+gunicorn	20.1.0	CVE-2024-6827	HIGH	22.0.0
+idna	2.10	CVE-2024-3651	MEDIUM	3.7
+idna	2.10	CVE-2026-45409	MEDIUM	3.15
+jaraco.context	5.3.0	CVE-2026-23949	HIGH	6.1.0
+Jinja2	3.1.2	CVE-2024-22195	MEDIUM	3.1.3
+Jinja2	3.1.2	CVE-2024-34064	MEDIUM	3.1.4
+Jinja2	3.1.2	CVE-2024-56201	MEDIUM	3.1.5
+Jinja2	3.1.2	CVE-2024-56326	MEDIUM	3.1.5
+Jinja2	3.1.2	CVE-2025-27516	MEDIUM	3.1.6
+pip	23.0.1	CVE-2023-5752	MEDIUM	23.3
+pip	23.0.1	CVE-2025-8869	MEDIUM	25.3
+pip	23.0.1	CVE-2026-13346	MEDIUM	26.2.0
+pip	23.0.1	CVE-2026-1703	LOW	26.0
+pip	23.0.1	CVE-2026-3219	MEDIUM	26.1
+pip	23.0.1	CVE-2026-6357	MEDIUM	26.1
+pip	23.0.1	CVE-2026-8643	MEDIUM	26.1.2
+PyYAML	5.3.1	CVE-2020-14343	CRITICAL	5.4
+requests	2.25.1	CVE-2023-32681	MEDIUM	2.31.0
+requests	2.25.1	CVE-2024-35195	MEDIUM	2.32.0
+requests	2.25.1	CVE-2024-47081	MEDIUM	2.32.4
+requests	2.25.1	CVE-2026-25645	MEDIUM	2.33.0
+setuptools	79.0.1	CVE-2026-59890	MEDIUM	83.0.0
+setuptools	79.0.1	GHSA-xmj3-9gf7-h52w	LOW	84.1.0
+urllib3	1.26.4	CVE-2021-33503	HIGH	1.26.5
+urllib3	1.26.4	CVE-2023-43804	HIGH	2.0.6, 1.26.17
+urllib3	1.26.4	CVE-2023-45803	MEDIUM	2.0.7, 1.26.18
+urllib3	1.26.4	CVE-2024-37891	MEDIUM	1.26.19, 2.2.2
+urllib3	1.26.4	CVE-2025-50181	MEDIUM	2.5.0
+urllib3	1.26.4	CVE-2025-66418	HIGH	2.6.0
+urllib3	1.26.4	CVE-2025-66471	HIGH	2.6.0
+urllib3	1.26.4	CVE-2026-21441	HIGH	2.6.3
+urllib3	1.26.4	CVE-2026-44431	HIGH	2.7.0
+urllib3	1.26.4	CVE-2026-97687	HIGH	2.8.0
+urllib3	1.26.4	CVE-2026-97689	HIGH	2.8.0
+Werkzeug	2.2.2	CVE-2023-23934	LOW	2.2.3
+Werkzeug	2.2.2	CVE-2023-25577	HIGH	2.2.3
+Werkzeug	2.2.2	CVE-2023-46136	MEDIUM	3.0.1, 2.3.8
+Werkzeug	2.2.2	CVE-2024-34069	HIGH	3.0.3
+Werkzeug	2.2.2	CVE-2024-49766	MEDIUM	3.0.6
+Werkzeug	2.2.2	CVE-2024-49767	MEDIUM	3.0.6
+Werkzeug	2.2.2	CVE-2025-66221	MEDIUM	3.1.4
+Werkzeug	2.2.2	CVE-2026-102598	MEDIUM	3.1.9
+Werkzeug	2.2.2	CVE-2026-21860	MEDIUM	3.1.5
+Werkzeug	2.2.2	CVE-2026-27199	MEDIUM	3.1.6
+wheel	0.45.1	CVE-2026-24049	HIGH	0.46.2

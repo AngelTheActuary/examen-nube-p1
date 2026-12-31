@@ -30,6 +30,9 @@ scrape_configs:
       - targets: ["web:8080"]
         labels:
           servicio: web
+      - targets: ["inventario:7000"]
+        labels:
+          servicio: inventario
 
   - job_name: sonda
     metrics_path: /probe

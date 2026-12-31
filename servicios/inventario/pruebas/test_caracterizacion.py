@@ -1,0 +1,85 @@
+# Autor: Omega
+# Fecha: 2026-12-28
+# Propósito: Pruebas de caracterización para fijar la función de inventario
+
+import config
+import requests
+import app as inventario
+
+CARGA_EJEMPLO = "items:\n  - sku: A1\n    cantidad: 5\n"
+
+# Esta es como una clase false que va a imitar algunas cosas que se usan en app.py
+class RespuestaFalsa:
+        def raise_for_status(self):
+                pass
+
+        def json(self):
+                return [{"id": 1, "nombre": "batarang", "precio": 50}]
+
+# Aquí se van a hacer comprobaciones cuando se consulta /existencias para un SKU uqe no está en la base.
+# El parámetro de "cliente" se definió en la fixture en conftest.py
+def test_existencias_sku_inexistente(cliente):
+        # Simulamos una petición HTTP GET
+        respuesta = cliente.get("/existencias/no-existe")
+        # Aqúi convertimos el cuerpo JSON de la repsuesta en un diccionario de Python
+        datos = respuesta.get_json()
+
+        assert respuesta.status_code == 200
+        assert datos == {"sku": "no-existe", "cantidad": 0}
+
+# Aqui se va a comprobar que /carga va arechar la petición que se haga cuando el cliente no mande el header X-Api-Key
+def test_carga_sin_llave(cliente):
+        # Simularemos una peticionb HTTP POST envando el YAML en el cuerpo indicando el tipo de contenifdp
+        respuesta = cliente.post(
+                "/carga",
+                data=CARGA_EJEMPLO,
+                content_type="application/yaml",
+        )
+
+        # Responderá 403 Forbidden y el cuerpo en bytes b"no"
+        assert respuesta.status_code == 403
+        assert respuesta.data == b"no"
+
+# Se va a comporbar que /carga rechace la petición si la llave X-Api-Key es incorrecta
+def test_carga_con_llave_incorrecta(cliente):
+        respuesta = cliente.post(
+                "/carga",
+                data=CARGA_EJEMPLO,
+                headers={"X-Api-Key": "llave-falsa"},
+                content_type="application/yaml",
+        )
+
+        assert respuesta.status_code == 403
+        assert respuesta.data == b"no"
+
+# Comprobvación de que /carga acepte la llave válida guardando la información en SQLite
+def test_carga_correcta(cliente):
+        # Usamos config.API_KEY la varaiable de la llave en las pruebas
+        respuesta = cliente.post(
+                "/carga",
+                data=CARGA_EJEMPLO,
+                headers={"X-Api-Key": config.API_KEY},
+                content_type="application/yaml",
+        )
+
+        assert respuesta.status_code == 200
+        assert respuesta.data == b"ok"
+
+        # Se va a hacer un GET en la misma base temporal para confirmar que el INSERT realmente ocurrió
+        consulta = cliente.get("/existencias/A1")
+        assert consulta.status_code == 200
+        assert consulta.get_json() == {"sku": "A1", "cantidad": 5}
+
+# Comprobar que /precio va a devolver el producto sí existe en el catálogo
+def test_precio_encontrado(cliente, monkeypatch):
+        def simular_get(*args, **kwargs):
+                return RespuestaFalsa()
+
+        monkeypatch.setattr(requests, "get", simular_get)
+
+        respuesta = cliente.get("/precio/1")
+        datos = respuesta.get_json()
+
+        assert respuesta.status_code == 200
+        assert datos["nombre"] == "batarang"
+

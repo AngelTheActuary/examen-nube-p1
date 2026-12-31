@@ -1,0 +1,53 @@
+# Autor: Omega
+# Fecha: 2026-12-27
+# Propósito: Este archivo va ser para revisar las actualizaciones semanales con Dependabot
+
+version: 2
+
+updates:
+  # 1-Revisar los workflows de Github Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # 5 pull requests abiertos máximo
+    open-pull-requests-limit: 5
+    # Actualizaciones menores y parches
+    groups:
+      menores:
+        update-types:
+          -  "minor"
+          -  "patch"
+
+  # 2-Bloque para revisar dependencias de Python
+  -  package-ecosystem: "pip"
+     directory: "/servicios/inventario"
+     schedule:
+       interval: "weekly"
+     # 5 pull requests abiertos al mismo tiempo (límite)
+     open-pull-requests-limit: 5
+     # Para las actualizaciones menores y parches
+     groups:
+       menores:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # 3-Para revisar las imágenes base de los Dopckerfiles
+  -  package-ecosystem: "docker"
+     # los directories los voy a mostrar en forma de lista
+     directories:
+      - "/servicios/inventario"
+      - "/servicios/catalogo"
+      - "/servicios/web"
+      - "/servicios/receptor"
+     schedule:
+      interval: "weekly"
+     # Máximo 5 pull requests abiertos al mismo tiempo
+     open-pull-requests-limit: 5
+     # actualizaciones menores y parches en un solo PR
+     groups:
+      menores:
+        update-types:
+          - "minor"
+          - "patch"

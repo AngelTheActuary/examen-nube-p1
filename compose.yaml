@@ -21,14 +21,12 @@ x-comunes: &comunes
 services:
   catalogo:
     <<: *comunes
-    build: ./servicios/catalogo
-    image: tienda-catalogo:1.0.0
+    image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-catalogo:${VERSION:-desarrollo}
     networks: [interna]
 
   web:
     <<: *comunes
-    build: ./servicios/web
-    image: tienda-web:1.0.0
+    image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-web:${VERSION:-desarrollo}
     networks: [frontal, interna]
     ports:
       - "${WEB_PUERTO:-8080}:8080"
@@ -40,10 +38,25 @@ services:
 
   receptor:
     <<: *comunes
-    build: ./servicios/receptor
-    image: tienda-receptor:1.0.0
+    image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-receptor:${VERSION:-desarrollo}
     networks: [interna]
     profiles: [monitoreo]
+
+# Se agregó esto en la segunda parte del examen en el punto 2.5
+  inventario:
+    <<: *comunes
+    image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-inventario:${VERSION:-desarrollo}
+    networks: [interna]
+    environment:
+      API_KEY_FILE: /run/secrets/inventario_api_key
+      DB_RUTA: /datos/inventario.db
+      CATALOGO_URL: http://catalogo:5000
+    secrets: [inventario_api_key]
+    volumes:
+      - inv-datos:/datos
+    depends_on:
+      catalogo:
+        condition: service_healthy
 
   prometheus:
     <<: *comunes
@@ -56,8 +69,15 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=6h
       - --web.enable-lifecycle
+    # Quité la parte volumes: en el punto 3.4
+    #  - ./monitoreo/prometheus:/etc/prometheus:ro,z
+    #  - prom-datos:/prometheus
+    configs:
+      - source: prometheus_yml
+        target: /etc/prometheus/prometheus.yml
     volumes:
-      - ./monitoreo/prometheus:/etc/prometheus:ro,z
+      - ./monitoreo/prometheus/reglas:/etc/prometheus/reglas:ro,z
+      - ./monitoreo/prometheus/pruebas:/etc/prometheus/pruebas:ro,z
       - prom-datos:/prometheus
 
   alertmanager:
@@ -70,8 +90,11 @@ services:
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/tmp/alertmanager
-    volumes:
-      - ./monitoreo/alertmanager:/etc/alertmanager:ro,z
+    # en 3.4 quité el punto volumes:
+    #  - ./monitoreo/alertmanager:/etc/alertmanager:ro,z
+    configs:
+      - source: alertmanager_yml
+        target: /etc/alertmanager/alertmanager.yml
 
   blackbox:
     <<: *comunes
@@ -104,5 +127,18 @@ networks:
   frontal:
   interna:
 
+# Se agreggó en la segunda parte del examen en el putno 2.5
 volumes:
   prom-datos:
+  inv-datos:
+
+secrets:
+  inventario_api_key:
+    file: ./secretos/inventario_api_key
+
+# agregué esto en 3.4
+configs:
+  prometheus_yml:
+    file: ./monitoreo/prometheus/prometheus.yml
+  alertmanager_yml:
+    file: ./monitoreo/alertmanager/alertmanager.yml

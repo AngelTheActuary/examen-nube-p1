@@ -1,0 +1,9 @@
+OK: compose config
+OK: promtool check config
+OK: promtool check rules
+OK: promtool test rules
+OK: amtool check-config
+OK: terraform fmt
+OK: terraform init
+OK: terraform validate
+Fallas: 0
