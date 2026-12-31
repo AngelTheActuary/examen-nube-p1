@@ -83,9 +83,8 @@ jobs:
           if [ "$SERVICIO" = receptor ]; then
             docker buildx build --load -t receptor:ci servicios/receptor
           else
-            docker buildx build bake -f docker-bake.hcl --load \
-              --set '*.platform=linux/amd64' --set
-                "$SERVICIO.tags=$SERVICIO:ci" "$SERVICIO"
+            docker buildx bake -f docker-bake.hcl --load \
+              --set '*.platform=linux/amd64' --set "$SERVICIO.tags=$SERVICIO:ci" "$SERVICIO"
           fi
 
 
