@@ -9,7 +9,7 @@ providers:
      folder: Tienda
      folderUid: tienda
      allowUiUpdates: false
-     disableDelection: false
+     disableDeletion: true
      updateIntervalSeconds: 30
      options:
       path: /var/lib/grafana-tableros
