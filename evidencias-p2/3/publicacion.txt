@@ -1,0 +1,7 @@
+Ejecución:
+https://github.com/AngelTheActuary/examen-nube-p1/actions/runs/52896932728 success
+Imágenes:
+tienda-base:1.0.0-72-ge3773ac sha256:0e02f52d585bfe723040e1ad7e9bd07a7517c2a66c2e1f981c83b9e092324fdb
+tienda-catalogo:1.0.0-72-ge3773ac sha256:2b429d26d2b91d5db233ab6b1754034b375a43173124ff4343c75b5ee8ec5499
+tienda-web:1.0.0-72-ge3773ac sha256:6674238eeedb7d5b86446b506941320d3a199e0203f9ef10ba72fcf10d7eb4bd
+tienda-inventario:1.0.0-72-ge3773ac sha256:18b3f0bbe940ce7295ce3ba2131478f1fd80d05927da000a0099786c48aaf563
