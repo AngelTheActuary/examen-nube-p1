@@ -123,6 +123,37 @@ services:
       - /sys:/host/sys:ro
       - /:/host/root:ro
 
+# Agregué esto en 4.1
+  grafana:
+    <<: *comunes
+    image: grafana/grafana:13.4.1
+    profiles: [monitoreo]
+    networks: [interna]
+    mem_limit: 512m
+    cpus: 1
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    secrets: [grafana_admin]
+    volumes:
+      - ./monitoreo/grafana/aprovisionamiento:/etc/grafana/provisioning:ro,z
+      - ./monitoreo/grafana/dashboards:/var/lib/grafana-tableros:ro,z
+      - graf-datos:/var/lib/grafana
+    depends_on:
+      - prometheus
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
+## END 4.1
+
 networks:
   frontal:
   interna:
@@ -131,10 +162,14 @@ networks:
 volumes:
   prom-datos:
   inv-datos:
+  graf-datos:
 
 secrets:
   inventario_api_key:
     file: ./secretos/inventario_api_key
+  # agregué esto en 4.2
+  grafana_admin:
+    file: ./secretos/grafana_admin
 
 # agregué esto en 3.4
 configs:
@@ -142,3 +177,4 @@ configs:
     file: ./monitoreo/prometheus/prometheus.yml
   alertmanager_yml:
     file: ./monitoreo/alertmanager/alertmanager.yml
+

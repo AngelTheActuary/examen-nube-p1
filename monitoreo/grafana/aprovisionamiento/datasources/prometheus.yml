@@ -1,0 +1,18 @@
+# Autor: Omega
+# Fecha: 2026-12-31
+# Propósito: Aquí se va a cinectar Grafana con Prometheus cuando arraqnue
+
+# y no lo digo yo, lo dice buddi, perro XD atte. el Malas Vibras
+
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 10s

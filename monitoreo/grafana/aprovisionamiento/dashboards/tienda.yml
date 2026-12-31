@@ -1,0 +1,16 @@
+# Autor: Omega
+# Fecha: 2026-12-31
+# Propósito: Cargar los tableros desde archivos
+
+apiVersion: 1
+providers:
+   - name: tienda
+     type: file
+     folder: Tienda
+     folderUid: tienda
+     allowUiUpdates: false
+     disableDelection: false
+     updateIntervalSeconds: 30
+     options:
+      path: /var/lib/grafana-tableros
+
