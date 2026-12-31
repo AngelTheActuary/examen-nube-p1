@@ -72,8 +72,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+    # en 3.6 agregué esto
+      - uses: docker/setup-buildx-action@v4
+
       - name: construir imagen
-        run: docker build -t "${{ matrix.servicio }}:ci" "servicios/${{ matrix.servicio }}"
+        env:
+          SERVICIO: ${{ matrix.servicio }}
+        run: |
+          # receptor no usa la imagen base
+          if [ "$SERVICIO" = receptor ]; then
+            docker buildx build --load -t receptor:ci servicios/receptor
+          else
+            docker buildx build bake -f docker-bake.hcl --load \
+              --set '*.platform=linux/amd64' --set
+                "$SERVICIO.tags=$SERVICIO:ci" "$SERVICIO"
+          fi
+
 
       - name: arrancar y esperar healthy
         run: |
@@ -124,3 +138,45 @@ jobs:
             --ignore-unfixed \
             --exit-code 1 \
             --input /datos/inventario.tar
+
+# LOA AGREGUÉ EN 3.5
+  publicar:
+    needs: [construir, auditar]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+
+      # Entrega a buildx el acceso a la caché de GitHub Actions
+      - uses: crazy-max/ghaction-github-runtime@v4
+
+      - name: entrar a ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: construir y publicar
+        run: |
+          VERSION="$(git describe --tags --match 'v*' | sed 's/^v//')"
+          REVISION="$(git rev-parse --short HEAD)"
+          CREADO="$(git log -1 --format=%cI)"
+          export VERSION REVISION CREADO
+          docker buildx bake -f docker-bake.hcl --push --sbom=true --provenance=mode=max \
+            --metadata-file "$RUNNER_TEMP/imagenes.json" base catalogo web inventario
+
+      - name: resumen
+        run: |
+          {
+            echo "| Imagen | Digest |"
+            echo "|---|---|"
+            jq -r 'to_entries[] | select(.value["containerimage.digest"]?) | "| \(.value["image.name"]) | \(.value["containerimage.digest"]) |"' "$RUNNER_TEMP/imagenes.json"
+          } >> "$GITHUB_STEP_SUMMARY"
