@@ -45,7 +45,7 @@ jobs:
         run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" --entrypoint sh "$PROM_IMG" -c 'promtool check rules /etc/prometheus/reglas/*.yml'
 
       - name: promtool test rules
-        run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" -w /etc/prometheus/pruebas --entrypoint promtool "$PROM_IMG" test rules tienda_test.yml
+        run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" -w /etc/prometheus/pruebas --entrypoint promtool "$PROM_IMG" test rules tienda_test.yml slo_test.yml
 
       - name: amtool check-config
         run: docker run --rm -v "$PWD/monitoreo/alertmanager:/etc/alertmanager:ro" --entrypoint amtool "$AM_IMG" check-config /etc/alertmanager/alertmanager.yml
