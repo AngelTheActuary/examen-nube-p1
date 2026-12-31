@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        servicio: [catalogo, web, receptor]
+        servicio: [catalogo, web, enrutador]
     steps:
       - uses: actions/checkout@v4
 
@@ -79,13 +79,8 @@ jobs:
         env:
           SERVICIO: ${{ matrix.servicio }}
         run: |
-          # receptor no usa la imagen base
-          if [ "$SERVICIO" = receptor ]; then
-            docker buildx build --load -t receptor:ci servicios/receptor
-          else
             docker buildx bake -f docker-bake.hcl --load \
               --set '*.platform=linux/amd64' --set "$SERVICIO.tags=$SERVICIO:ci" "$SERVICIO"
-          fi
 
 
       - name: arrancar y esperar healthy
@@ -170,7 +165,7 @@ jobs:
           CREADO="$(git log -1 --format=%cI)"
           export VERSION REVISION CREADO
           docker buildx bake -f docker-bake.hcl --push --sbom=true --provenance=mode=max \
-            --metadata-file "$RUNNER_TEMP/imagenes.json" base catalogo web inventario
+            --metadata-file "$RUNNER_TEMP/imagenes.json" base catalogo web enrutador inventario
 
       - name: resumen
         run: |
