@@ -1,5 +1,63 @@
 # Autor: Omega
-# Fecha 2026-12-26
-# Propósito: Este será para el desarrollo local
+# Fecha 2026-12-30
+# Propósito: Este será para el desarrollo local, aquí ya monté el códifo y rceocntstruye al guardar
 
-services: {}
+# Lo moidifiqué en 3.4
+services:
+  base:
+    image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-base:${VERSION:-desarrollo}
+    build: ./servicios/base
+    deploy:
+      replicas: 0
+
+  catalogo:
+    build:
+      context: ./servicios/catalogo
+      args:
+        BASE: base
+      additional_contexts:
+        base: service:base
+    volumes:
+      - ./servicios/catalogo:/app:ro,z
+    develop:
+      watch:
+        - action: rebuild
+          path: ./servicios/catalogo
+        - action: rebuild
+          path: ./servicios/base
+
+  web:
+    build:
+      context: ./servicios/web
+      args:
+        BASE: base
+      additional_contexts:
+        base: service:base
+    volumes:
+      - ./servicios/web:/app:ro,z
+    develop:
+      watch:
+        - action: rebuild
+          path: ./servicios/web
+        - action: rebuild
+          path: ./servicios/base
+
+  receptor:
+    build: ./servicios/receptor
+    volumes:
+      - ./servicios/receptor:/app:ro,z
+    develop:
+      watch:
+        - action: rebuild
+          path: ./servicios/receptor
+
+  inventario:
+    build: ./servicios/inventario
+    volumes:
+      - ./servicios/inventario:/app:ro,z
+    develop:
+      watch:
+        - action: rebuild
+          path: ./servicios/inventario
+          ignore:
+            - pruebas/
