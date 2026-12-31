@@ -32,7 +32,7 @@ COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --chmod=644 salud.py /usr/local/lib/salud.py
 
 # Se cambia a un usuario sin permisos de root ni de carpeta home 
-RUN adduser -D -H -u 10001 app
+RUN apk upgrade --no-cache && pip uninstall -y pip && adduser -D -H -u 10001 app
 USER 10001
 
 # Esta es una señal on la que Docker va apagar el contenedor de forma ordenada
