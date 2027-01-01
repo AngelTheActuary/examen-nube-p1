@@ -1,0 +1,15 @@
+== Fuente de datos
+{
+  "name": "Prometheus",
+  "uid": "prometheus",
+  "type": "prometheus",
+  "url": "http://prometheus:9090",
+  "isDefault": true,
+  "readOnly": true
+}
+== Conexión con Prometheus
+Successfully queried the Prometheus API.
+== Tableros en la carpeta Tienda
+Tienda: tienda-anfitrion - Tienda: anfitrión
+Tienda: tienda-presupuesto - Tienda: presupuesto de errores
+Tienda: tienda-servicios - Tienda: servicios

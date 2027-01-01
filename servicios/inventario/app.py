@@ -10,6 +10,7 @@ from rutas import rutas
 
 app = Flask(__name__)
 app.register_blueprint(rutas)
+app.before_request(metricas.iniciar)
 app.after_request(metricas.contar)
 
 # Se ejecuta una sola vez, al arrancar

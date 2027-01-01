@@ -1,0 +1,288 @@
+name: tienda
+services:
+  alertmanager:
+    profiles:
+      - monitoreo
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/tmp/alertmanager
+    configs:
+      - source: alertmanager_yml
+        target: /etc/alertmanager/alertmanager.yml
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 9093
+        published: "9093"
+        protocol: tcp
+  blackbox:
+    profiles:
+      - monitoreo
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    command:
+      - --config.file=/etc/blackbox/blackbox.yml
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: bind
+        source: /home/the_actuary/examen-nube-p1/monitoreo/blackbox
+        target: /etc/blackbox
+        read_only: true
+        bind:
+          selinux: z
+  catalogo:
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    image: ghcr.io/angeltheactuary/tienda-catalogo:1.0.0-72-ge3773ac@sha256:2b429d26d2b91d5db233ab6b1754034b375a43173124ff4343c75b5ee8ec5499
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+  inventario:
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    environment:
+      API_KEY_FILE: /run/secrets/inventario_api_key
+      CATALOGO_URL: http://catalogo:5000
+      DB_RUTA: /datos/inventario.db
+    image: ghcr.io/angeltheactuary/tienda-inventario:1.0.0-72-ge3773ac@sha256:18b3f0bbe940ce7295ce3ba2131478f1fd80d05927da000a0099786c48aaf563
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    secrets:
+      - source: inventario_api_key
+        target: /run/secrets/inventario_api_key
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: volume
+        source: inv-datos
+        target: /datos
+        volume: {}
+    depends_on:
+      catalogo:
+        condition: service_healthy
+        required: true
+  node-exporter:
+    profiles:
+      - monitoreo
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host/root
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    pid: host
+    read_only: true
+    security_opt:
+      - label=disable
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: bind
+        source: /proc
+        target: /host/proc
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /sys
+        target: /host/sys
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /
+        target: /host/root
+        read_only: true
+        bind: {}
+  prometheus:
+    profiles:
+      - monitoreo
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=6h
+      - --web.enable-lifecycle
+    configs:
+      - source: prometheus_yml
+        target: /etc/prometheus/prometheus.yml
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: bind
+        source: /home/the_actuary/examen-nube-p1/monitoreo/prometheus/reglas
+        target: /etc/prometheus/reglas
+        read_only: true
+        bind:
+          selinux: z
+      - type: bind
+        source: /home/the_actuary/examen-nube-p1/monitoreo/prometheus/pruebas
+        target: /etc/prometheus/pruebas
+        read_only: true
+        bind:
+          selinux: z
+      - type: volume
+        source: prom-datos
+        target: /prometheus
+        volume: {}
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 9090
+        published: "9090"
+        protocol: tcp
+  web:
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    environment:
+      CATALOGO_URL: http://catalogo:5000
+    image: ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:6674238eeedb7d5b86446b506941320d3a199e0203f9ef10ba72fcf10d7eb4bd
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      frontal: null
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    depends_on:
+      catalogo:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 8080
+        published: "8080"
+        protocol: tcp
+networks:
+  frontal:
+    name: tienda_frontal
+  interna:
+    name: tienda_interna
+volumes:
+  inv-datos:
+    name: tienda_inv-datos
+  prom-datos:
+    name: tienda_prom-datos
+secrets:
+  inventario_api_key:
+    name: tienda_inventario_api_key
+    file: /home/the_actuary/examen-nube-p1/secretos/inventario_api_key
+configs:
+  alertmanager_yml:
+    name: tienda_alertmanager_yml
+    file: /home/the_actuary/examen-nube-p1/monitoreo/alertmanager/alertmanager.yml
+  prometheus_yml:
+    name: tienda_prometheus_yml
+    file: /home/the_actuary/examen-nube-p1/monitoreo/prometheus/prometheus.yml
+x-comunes:
+  cap_drop:
+    - ALL
+  cpus: 0.5
+  logging:
+    driver: json-file
+    options:
+      max-file: "3"
+      max-size: 5m
+  mem_limit: 128m
+  read_only: true
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  stop_grace_period: 10s
+  tmpfs:
+    - /tmp

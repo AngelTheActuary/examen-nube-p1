@@ -62,21 +62,21 @@ inhibit_rules:
 receivers:
   - name: bitacora
     webhook_configs:
-      - url: http://receptor:9000/alerta?canal=bitacora
+      - url: http://enrutador:9000/alerta?canal=bitacora
         send_resolved: true
   - name: critico
     webhook_configs:
-      - url: http://receptor:9000/alerta?canal=critico
+      - url: http://enrutador:9000/alerta?canal=critico
         send_resolved: true
   - name: vigilante
     webhook_configs:
-      - url: http://receptor:9000/alerta?canal=vigilante
+      - url: http://enrutador:9000/alerta?canal=vigilante
         send_resolved: true
   - name: infraestructura
     webhook_configs:
-      - url: http://receptor:9000/alerta?canal=infraestructura
+      - url: http://enrutador:9000/alerta?canal=infraestructura
         send_resolved: true
   - name: plataforma
     webhook_configs:
-      - url: http://receptor:9000/alerta?canal=plataforma
+      - url: http://enrutador:9000/alerta?canal=plataforma
         send_resolved: true

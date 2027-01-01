@@ -1,0 +1,103 @@
+# Autor: Omega
+# Fecha: 2026-12-31
+# Propósito: Aquí se van a probar las alertas de consumo
+
+rule_files:
+  - ../reglas/slo.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="200"}'
+        values: '0+850x60'
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="502"}'
+        values: '0+150x60'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: PresupuestoQuemaRapida
+        exp_alerts:
+          - exp_labels:
+              servicio: web
+              severidad: critica
+              sistema: tienda
+            exp_annotations:
+              resumen: "web gasta su presupuesto de errores muy rápido"
+              descripcion: "En la última hora falló 15% de las respuestas; el objetivo permite 1 %."
+              runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/PresupuestoQuemaRapida.md"
+              dashboard_url: "http://127.0.0.1:3000/d/tienda-presupuesto"
+
+  # 7.5 % de errores
+  - interval: 1m
+    input_series:
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="200"}'
+        values: '0+925x60'
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="502"}'
+        values: '0+75x60'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: PresupuestoQuemaRapida
+        exp_alerts: []
+
+  # 7 % de errores
+  - interval: 1m
+    input_series:
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="200"}'
+        values: '0+930x360'
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="502"}'
+        values: '0+70x360'
+    alert_rule_test:
+      - eval_time: 6h
+        alertname: PresupuestoQuemaLenta
+        exp_alerts:
+          - exp_labels:
+              servicio: web
+              severidad: advertencia
+              sistema: tienda
+            exp_annotations:
+              resumen: "web gasta su presupuesto de errores de forma sostenida"
+              descripcion: "En las últimas 6 horas falló 7% de las respuestas; el objetivo permite 1 %."
+              runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/PresupuestoQuemaLenta.md"
+              dashboard_url: "http://127.0.0.1:3000/d/tienda-presupuesto"
+
+  # 3.5 % de errores
+  - interval: 1m
+    input_series:
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="200"}'
+        values: '0+965x360'
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="502"}'
+        values: '0+35x360'
+    alert_rule_test:
+      - eval_time: 6h
+        alertname: PresupuestoQuemaLenta
+        exp_alerts: []
+
+  # Las cuatro reglas de grabación: con 15 % de errores, cada ventana debe dar 15
+  - interval: 1m
+    input_series:
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="200"}'
+        values: '0+850x360'
+      - series: 'tienda_solicitudes_total{servicio="web", codigo="502"}'
+        values: '0+150x360'
+    promql_expr_test:
+      - expr: round(100 * servicio:tienda_errores:proporcion5m)
+        eval_time: 6h
+        exp_samples:
+          - labels: '{servicio="web"}'
+            value: 15
+      - expr: round(100 * servicio:tienda_errores:proporcion30m)
+        eval_time: 6h
+        exp_samples:
+          - labels: '{servicio="web"}'
+            value: 15
+      - expr: round(100 * servicio:tienda_errores:proporcion1h)
+        eval_time: 6h
+        exp_samples:
+          - labels: '{servicio="web"}'
+            value: 15
+      - expr: round(100 * servicio:tienda_errores:proporcion6h)
+        eval_time: 6h
+        exp_samples:
+          - labels: '{servicio="web"}'
+            value: 15

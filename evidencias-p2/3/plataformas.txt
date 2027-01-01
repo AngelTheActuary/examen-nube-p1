@@ -1,0 +1,26 @@
+Name:      ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:6674238eeedb7d5b86446b506941320d3a199e0203f9ef10ba72fcf10d7eb4bd
+           
+Manifests: 
+  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:326d1748715eedb2e643959aa7829b56a74883676ac1adf0114f6a2b3051856d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:f6674648f5d5320ea3c70920962a6517831c0417f0b16524826b5f54a39476a6
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:42ebc71a6e7ffd5d8358277fbe5d7616685751423f5fa9e1d52a21a932a223dd
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:326d1748715eedb2e643959aa7829b56a74883676ac1adf0114f6a2b3051856d
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:1d70f9ff9382d8a6567c6b0ff2944c69f57ba5dec65fa17df601dd67b68e8083
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:f6674648f5d5320ea3c70920962a6517831c0417f0b16524826b5f54a39476a6
+    vnd.docker.reference.type:   attestation-manifest

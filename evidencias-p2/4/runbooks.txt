@@ -1,0 +1,7 @@
+== En verde
+Alertas: 15. Fallas: 0
+código de salida: 0
+== Sin el dashboard_url de ServicioCaido
+FALLA: ServicioCaido (tienda.yml): falta dashboard_url o no apunta a http.../d/...
+Alertas: 15. Fallas: 1
+código de salida: 1

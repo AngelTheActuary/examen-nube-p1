@@ -1,0 +1,5 @@
+== Pruebas
+Processing test file: /etc/prometheus/pruebas/slo_test.yml
+  SUCCESS
+
+== Series grabadas

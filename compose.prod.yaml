@@ -1,5 +1,31 @@
 # Autor: Omega
-# Fecha: 2026-12-26
-# Propósito: Este archivo es para los ajustes de producción
+# Fecha: 2026-12-30
+# Propósito: Producción e imágenes del registro fijadas por digest sin el build
 
-services: {}
+services:
+  catalogo:
+    image: ghcr.io/angeltheactuary/tienda-catalogo:1.0.0-72-ge3773ac@sha256:2b429d26d2b91d5db233ab6b1754034b375a43173124ff4343c75b5ee8ec5499
+
+  web:
+    image: ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:6674238eeedb7d5b86446b506941320d3a199e0203f9ef10ba72fcf10d7eb4bd
+
+  inventario:
+    image: ghcr.io/angeltheactuary/tienda-inventario:1.0.0-72-ge3773ac@sha256:18b3f0bbe940ce7295ce3ba2131478f1fd80d05927da000a0099786c48aaf563
+
+  enrutador: !reset null
+
+  prometheus:
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+
+# LO AGREGÉ EN 4.2
+  grafana:
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7

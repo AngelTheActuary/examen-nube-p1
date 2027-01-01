@@ -1,5 +1,104 @@
 # Autor: Omega
-# Fecha: 2026-12-26
+# Fecha: 2026-12-31
 # Propósito: Este es para el nivel de servicio de web
 
-groups: []
+groups:
+  - name: slo
+    # Hará la evaluación cada 15s y prometheus va a poder detectar picos de errores de forma oiportyna
+    interval: 15s
+
+    rules:
+
+      # Ventana de 5 minutos que detecta picos en tiempo real
+      - record: servicio:tienda_errores:proporcion5m
+        expr: |
+          (
+            # Solo los errores del servidor, 500 a 599; si no hay ninguno, vale 0
+            sum by (servicio) (rate(tienda_solicitudes_total{servicio="web", codigo=~"5.."}[5m]))
+              or
+            0 * sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[5m]))
+          )
+            /
+          (sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[5m])) > 0)
+
+      # Ventana de 30 minutos
+      -  record: servicio:tienda_errores:proporcion30m
+         expr: |
+          (
+            sum by (servicio) (rate(tienda_solicitudes_total{servicio="web", codigo=~"5.."}[30m]))
+            or
+            # Va a devolver 0 cuando no halla un 5xx pero si halla tr  áfico real.
+            0 * sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[30m]))
+          )
+            /
+          # Se evita la división entre cero en caso de que no halla habido solicitudes en la última media hora.
+          (sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[30m])) > 0)
+
+      # Ventana de 1 hora para medir si la tasa de errores es grave 
+      -  record: servicio:tienda_errores:proporcion1h
+         expr: |
+          (
+            sum by (servicio) (rate(tienda_solicitudes_total{servicio="web", codigo=~"5.."}[1h]))
+            or
+            # Va a mantener el valor en 0 si no ocurrieron errores 5xx en la última hora.
+            0 * sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[1h]))
+          )
+            /
+          # Protege contra NaN cuando no se recibe tráfico en la hora
+          (sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[1h])) > 0)
+
+      # Ventana de 6 horas para detectar fugas lentas 
+      -  record: servicio:tienda_errores:proporcion6h
+         expr: |
+          (
+            sum by (servicio) (rate(tienda_solicitudes_total{servicio="web", codigo=~"5.."}[6h]))
+            or
+            # Va a devolver 0 cuando no halla un 5xx pero si halla tr  áfico real.
+            0 * sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[6h]))
+          )
+            /
+          # Se evita la división entre cero en caso de que no halla habido solicitudes en la última media hora.
+          (sum by (servicio) (rate(tienda_solicitudes_total{servicio="web"}[6h])) > 0)
+
+      - alert: PresupuestoQuemaRapida
+        expr: |
+          # La regla de 1h va primero para que {{ $value }} muestre el porcentaje de la última hora.
+          servicio:tienda_errores:proporcion1h > (14.4 * 0.01)
+            and
+          # Exigimos que los últimos 5m sigan arriba del umbral para no alertar si el problema ya se resolvió.
+          servicio:tienda_errores:proporcion5m > (14.4 * 0.01)
+        labels:
+          # Etiquetas usadas por Alertmanager para enrutar la notificación y agruparla por sistema.
+          severidad: critica
+          sistema: tienda
+        annotations:
+          resumen: "{{ $labels.servicio }} gasta su presupuesto de errores muy rápido"
+          # humanizePercentage convierte la proporción (ej. 0.15) a formato legible (15%).
+          descripcion: "En la última hora falló {{ $value | humanizePercentage }} de las respuestas; el objetivo permite 1 %."
+          # Enlaces directos para que quien atienda la alerta sepa qué hacer y dónde ver la gráfica.
+          runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/PresupuestoQuemaRapida.md"
+          dashboard_url: "http://127.0.0.1:3000/d/tienda-presupuesto"
+
+      # Alerta de advertencia: si se mantiene este ritmo, se quema el 5 % del presupuesto mensual en 6 horas.
+      # De ahí sale el factor 6: (0.05 * 720 h) / 6 h = 6 -> 6 * 0.01 = 0.06 (6 % de errores).
+      - alert: PresupuestoQuemaLenta
+        expr: |
+          # La regla de 6h va primero para que {{ $value }} coincida con lo que dice la descripción.
+          servicio:tienda_errores:proporcion6h > (6 * 0.01)
+            and
+          # La ventana de 30m confirma que la falla sigue presente y no es solo un recuerdo de hace horas.
+          servicio:tienda_errores:proporcion30m > (6 * 0.01)
+        labels:
+          # Advertencia porque da más margen de tiempo que la quema rápida (se agotaría el mes en ~5 días).
+          severidad: advertencia
+          sistema: tienda
+        annotations:
+          resumen: "{{ $labels.servicio }} gasta su presupuesto de errores de forma sostenida"
+          descripcion: "En las últimas 6 horas falló {{ $value | humanizePercentage }} de las respuestas; el objetivo permite 1 %."
+          runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/PresupuestoQuemaLenta.md"
+          dashboard_url: "http://127.0.0.1:3000/d/tienda-presupuesto"
+
+
+
+
+

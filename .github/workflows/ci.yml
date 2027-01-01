@@ -45,7 +45,10 @@ jobs:
         run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" --entrypoint sh "$PROM_IMG" -c 'promtool check rules /etc/prometheus/reglas/*.yml'
 
       - name: promtool test rules
-        run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" -w /etc/prometheus/pruebas --entrypoint promtool "$PROM_IMG" test rules tienda_test.yml
+        run: docker run --rm -v "$PWD/monitoreo/prometheus:/etc/prometheus:ro" -w /etc/prometheus/pruebas --entrypoint promtool "$PROM_IMG" test rules tienda_test.yml slo_test.yml
+
+      - name: revisar alertas
+        run: ./revisar-alertas.sh
 
       - name: amtool check-config
         run: docker run --rm -v "$PWD/monitoreo/alertmanager:/etc/alertmanager:ro" --entrypoint amtool "$AM_IMG" check-config /etc/alertmanager/alertmanager.yml
@@ -68,7 +71,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        servicio: [catalogo, web, receptor]
+        servicio: [catalogo, web, enrutador]
     steps:
       - uses: actions/checkout@v4
 
@@ -79,13 +82,8 @@ jobs:
         env:
           SERVICIO: ${{ matrix.servicio }}
         run: |
-          # receptor no usa la imagen base
-          if [ "$SERVICIO" = receptor ]; then
-            docker buildx build --load -t receptor:ci servicios/receptor
-          else
             docker buildx bake -f docker-bake.hcl --load \
               --set '*.platform=linux/amd64' --set "$SERVICIO.tags=$SERVICIO:ci" "$SERVICIO"
-          fi
 
 
       - name: arrancar y esperar healthy
@@ -170,7 +168,7 @@ jobs:
           CREADO="$(git log -1 --format=%cI)"
           export VERSION REVISION CREADO
           docker buildx bake -f docker-bake.hcl --push --sbom=true --provenance=mode=max \
-            --metadata-file "$RUNNER_TEMP/imagenes.json" base catalogo web inventario
+            --metadata-file "$RUNNER_TEMP/imagenes.json" base catalogo web enrutador inventario
 
       - name: resumen
         run: |

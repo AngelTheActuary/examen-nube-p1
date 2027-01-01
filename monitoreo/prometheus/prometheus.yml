@@ -34,6 +34,12 @@ scrape_configs:
         labels:
           servicio: inventario
 
+  - job_name: enrutador
+    static_configs:
+      - targets: ["enrutador:9000"]
+        labels:
+          servicio: enrutador
+
   - job_name: sonda
     metrics_path: /probe
     params:

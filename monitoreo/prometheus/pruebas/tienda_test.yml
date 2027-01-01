@@ -29,6 +29,8 @@ tests:
             exp_annotations:
               resumen: "Servicio catalogo caido"
               descripcion: "Prometheus no puede leer las metricas de catalogo desde hace mas de 1 minuto."
+              runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/ServicioCaido.md"
+              dashboard_url: "http://127.0.0.1:3000/d/tienda-servicios"
 
   # TasaDeErroresAlta con 1 % de errores: no dispara
   - interval: 1m
@@ -60,6 +62,8 @@ tests:
             exp_annotations:
               resumen: "Errores altos en web"
               descripcion: "web responde 5xx en 20% de las solicitudes."
+              runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/TasaDeErroresAlta.md"
+              dashboard_url: "http://127.0.0.1:3000/d/tienda-servicios"
 
   # MetricaAusente: solo existe catalogo, la serie de web no existe
   - interval: 15s
@@ -81,3 +85,5 @@ tests:
             exp_annotations:
               resumen: "La serie up de web desaparecio"
               descripcion: "Prometheus ya no tiene datos de web: no esta caido, esta ausente."
+              runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/MetricaAusente.md"
+              dashboard_url: "http://127.0.0.1:3000/d/tienda-servicios"

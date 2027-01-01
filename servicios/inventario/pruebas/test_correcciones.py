@@ -409,3 +409,16 @@ def test_p1_revisa_todos(cliente, cuerpo, codigo):
     )
 
     assert respuesta.status_code == codigo
+
+## AGREGAMOS ETSO EN 4.1
+
+# 4.1 El histograma cuenta cada petición y no incluye /salud ni /metrics
+def test_histograma_de_duracion(cliente):
+        antes=sum(metricas.CUBETAS)
+        cliente.get("/no-existe")
+        cliente.get("/salud")
+        texto=cliente.get("/metrics").text
+        assert sum(metricas.CUBETAS)==antes+1
+        assert f"tienda_duracion_segundos_count {antes+1}" in texto
+        assert f'tienda_duracion_segundos_bucket{{le="+Inf"}} {antes+1}' in texto
+

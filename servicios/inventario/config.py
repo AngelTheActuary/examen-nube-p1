@@ -29,5 +29,5 @@ CATALOGO_URL=os.environ.get("CATALOGO_URL", "http://catalogo:5000")
 LISTA_SERVICIOS = {
         "catalogo": 5000,
         "web": 8080,
-        "receptor": 9000,
+        "enrutador": 9000,
 } 
