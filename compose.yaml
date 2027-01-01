@@ -21,11 +21,13 @@ x-comunes: &comunes
 services:
   catalogo:
     <<: *comunes
+    mem_limit: 40m
     image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-catalogo:${VERSION:-desarrollo}
     networks: [interna]
 
   web:
     <<: *comunes
+    mem_limit: 40m
     image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-web:${VERSION:-desarrollo}
     networks: [frontal, interna]
     ports:
@@ -38,6 +40,7 @@ services:
 
   enrutador:
     <<: *comunes
+    mem_limit: 40m
     image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-enrutador:${VERSION:-desarrollo}
     volumes:
       - enr-datos:/datos
@@ -47,6 +50,7 @@ services:
 # Se agregó esto en la segunda parte del examen en el punto 2.5
   inventario:
     <<: *comunes
+    mem_limit: 80m
     image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-inventario:${VERSION:-desarrollo}
     networks: [interna]
     environment:
@@ -84,6 +88,7 @@ services:
 
   alertmanager:
     <<: *comunes
+    mem_limit: 40m
     image: prom/alertmanager:v0.35.1
     profiles: [monitoreo]
     networks: [interna]
@@ -100,6 +105,7 @@ services:
 
   blackbox:
     <<: *comunes
+    mem_limit: 32m
     image: prom/blackbox-exporter:v0.30.0
     profiles: [monitoreo]
     networks: [interna]
@@ -110,6 +116,7 @@ services:
 
   node-exporter:
     <<: *comunes
+    mem_limit: 32m
     image: prom/node-exporter:v1.13.1
     profiles: [monitoreo]
     networks: [interna]
@@ -131,11 +138,12 @@ services:
     image: grafana/grafana:13.4.1
     profiles: [monitoreo]
     networks: [interna]
-    mem_limit: 512m
+    mem_limit: 336m
     cpus: 1
     ports:
       - "127.0.0.1:3000:3000"
     environment:
+      GOMEMLIMIT: 280MiB
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_USERS_ALLOW_SIGN_UP: "false"
