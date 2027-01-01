@@ -3,3 +3,7 @@ Processing test file: /etc/prometheus/pruebas/slo_test.yml
   SUCCESS
 
 == Series grabadas
+servicio:tienda_errores:proporcion30m 0
+servicio:tienda_errores:proporcion1h 0
+servicio:tienda_errores:proporcion6h 0
+servicio:tienda_errores:proporcion5m 0

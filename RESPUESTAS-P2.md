@@ -46,3 +46,22 @@ Lo que cambia sin necesidad de que cambie el archivo es la etoqueta, por eso en 
 Una variable de entorno va estar disponible para todo el proceo y cualquier subproceso que se lance y esta puede quedar expuesta en las salidas de los docker inspect, los compose, los environ y en los logs o reportes de eerrores.
 
 Un secreto de compose se monta como un archivo `tmpfs` (arhivo en memoria) dentro de cntenedor con permisos restringidos y estos no forman parte del entorno del proceso, eso va a evitar que las credenciales o las llaves se filtren dentro de `docker inspect`.
+
+
+## PREGUNTAS DE LA SECCIÓN 4
+
+## 4-P1 Con un objetivo de 99 % en 30 días, ¿cuántos minutos de falla total caben en el presupuesto? ¿Cuánto del presupuesto se consume en una hora al ritmo de 14.4?
+
+Haciendo la cuenta, 30 días tienen 43 200 minutos (30 × 24 × 60), así que como mi objetivo es el 99 %, el 1 % de margen que tengo para fallar son 432 minutos, es decir, 7.2 horas al mes. Si gastara ese margen a ritmo normal (1x), me duraría las 720 horas del mes, pero a un ritmo de 14.4 se consume mucho más rápido: en una sola hora me gasto el 2 % del presupuesto (14.4 / 720). Si el problema siguiera así sin que nadie lo corrigiera, me acabaría todo el presupuesto del mes en apenas 50 horas.
+
+## 4-P2 ¿Por qué cada alerta de consumo exige dos ventanas a la vez y no una sola?
+
+Pido dos ventanas porque cada una corrige el punto débil de la otra y así evito alertas engañosas. Si solo revisara la ventana de 5 minutos, bastarían unos 44 segundos de caída total para pasar el 14.4 % y disparar la alerta, aunque eso apenas gasta el 0.17 % del presupuesto del mes y sería una falsa alarma. Por otro lado, si solo mirara la de 1 hora y hubiera una caída de 10 minutos que ya se arregló, seguiría avisando casi una hora entera sin motivo. Por eso la ventana larga me confirma que el gasto sí importa y la corta me asegura que el problema sigue pasando en este momento.
+
+## 4-P3 ¿Por qué un percentil 95 calculado con histogram_quantile es una aproximación y de qué depende su error?
+
+Porque el histograma no guarda la duración exacta de cada petición, sino solo cuántas cayeron en cada rango o cubeta. Cuando calculo el p95 o el p99 con `histogram_quantile`, Prometheus supone que los valores se reparten parejo dentro de la cubeta y estima el resultado en medio. En mi `histograma.txt`, por ejemplo, 49 de 50 peticiones tardaron hasta 5 ms y una quedó entre 25 y 50 ms; por eso el p99 me da 37.5 ms (25 + 25 × 0.5), aunque en realidad esa petición pudo tardar cualquier cosa entre 25 y 50 ms. El tamaño del error depende de qué tan ancha sea la cubeta donde cae el percentil, e incluso si se pasa de 2.5 s me va a responder 2.5 s aunque haya tardado 20 segundos.
+
+## 4-P4 ¿Quién avisa si Prometheus y Alertmanager se caen juntos? Explica el papel del latido.
+
+Si Prometheus y Alertmanager se caen juntos, el que avisa es mi enrutador, porque en lugar de esperar un error se da cuenta del silencio. Para lograrlo uso la alerta `Vigilante` con `vector(1)`, que siempre está disparando y debería llegar cada 5 minutos como señal de vida; si pasan 10 minutos sin recibirla, el enrutador registra `LatidoPerdido` en el canal de emergencia. En mi prueba lo vi al apagar solo Alertmanager: el último latido llegó a las 00:40:13 y el aviso salió a las 00:50:13, pero si también se cayera Prometheus pasaría lo mismo porque dejaría de llegar el latido. El límite es que los tres viven en la misma computadora, así que si se apaga completa nadie podría avisar y haría falta un vigilante externo.
