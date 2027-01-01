@@ -1,0 +1,129 @@
+#cloud-config
+# Autor: Omega
+# Fecha: 2026-12-31
+# Propósito: Única definición de la máquina, igual en mi computadora y en Google Cloud
+
+users:
+  - default
+  - name: operador
+    gecos: Operador de la tienda
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJtgQoBb6KT3lRqm8GeNuyNFpkUhrU+66Z1rfJ0cbpRK
+
+package_update: true
+package_upgrade: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+  - jq
+
+swap:
+  filename: /swapfile
+  size: 1G
+
+write_files:
+  - path: /etc/tienda/tienda.env
+    owner: root:root
+    permissions: "0640"
+    content: |
+      # Versión a desplegar: rama, etiqueta o commit. Ahí dentro, compose.prod.yaml fija los digest
+      REPO_URL=https://github.com/AngelTheActuary/examen-nube-p1.git
+      REPO_REF=parte-2
+      # Publicación de puertos. local: Prometheus visible en la IP; nube: solo por túnel; auto: lo decide la máquina
+      MODO_PUERTOS=auto
+
+  - path: /usr/local/sbin/tienda-disco
+    owner: root:root
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Monta el disco tienda-datos, si existe, y guarda ahí los volúmenes de Docker
+      set -euo pipefail
+      datos=/var/lib/tienda
+      volumenes=/var/lib/docker/volumes
+
+      # Agrega la línea a fstab solo si no está
+      en_fstab() { grep -qxF "$1" /etc/fstab || echo "$1" >> /etc/fstab; }
+
+      mkdir -p "$datos"
+      for disco in /dev/disk/by-id/google-tienda-datos /dev/disk/by-id/virtio-tienda-datos; do
+        [ -b "$disco" ] || continue
+        # Solo formatea un disco vacío: si ya tiene datos, no lo toca
+        if [ -z "$(blkid -o value -s TYPE "$disco")" ]; then
+          mkfs.ext4 -q -L tienda-datos "$disco"
+          udevadm settle
+        fi
+        en_fstab "LABEL=tienda-datos $datos ext4 defaults,nofail,x-systemd.device-timeout=10s 0 2"
+        mountpoint -q "$datos" || mount "$datos"
+        break
+      done
+
+      mkdir -p "$datos/volumes" "$volumenes"
+      en_fstab "$datos/volumes $volumenes none bind,nofail,x-systemd.requires-mounts-for=$datos,x-systemd.before=docker.service 0 0"
+      if ! mountpoint -q "$volumenes"; then
+        # Docker debe estar detenido para cambiarle la carpeta de datos
+        systemctl stop docker.socket docker.service
+        mount "$volumenes"
+      fi
+      systemctl daemon-reload
+      systemctl enable --now docker.service
+
+  - path: /usr/local/sbin/tienda-arranque
+    owner: root:root
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Deja el repositorio en la versión indicada y enciende la tienda. Se puede repetir
+      set -euo pipefail
+      # Una sola ejecución a la vez: la segunda espera a que termine la primera
+      exec 9>/run/tienda-arranque.lock
+      flock 9
+      . /etc/tienda/tienda.env
+      repo=/opt/tienda
+      secretos=/var/lib/tienda/secretos
+
+      [ -d "$repo/.git" ] || git init -q "$repo"
+      git -C "$repo" remote remove origin 2>/dev/null || true
+      git -C "$repo" remote add origin "$REPO_URL"
+      # GitHub puede no responder: cada intento espera 60 segundos como máximo
+      for intento in 1 2 3 4 5; do
+        timeout 60 git -C "$repo" fetch -q --depth 1 origin "$REPO_REF" && break
+        echo "repositorio: falló el intento $intento"
+        sleep 10
+      done
+      git -C "$repo" checkout -q -f FETCH_HEAD
+
+      # Cada máquina crea sus propias llaves, una sola vez; nunca viajan en Git
+      install -d -m 0700 "$secretos"
+      for llave in inventario_api_key grafana_admin; do
+        [ -s "$secretos/$llave" ] || openssl rand -hex 16 > "$secretos/$llave"
+        chmod 0644 "$secretos/$llave"
+      done
+      ln -sfn "$secretos" "$repo/secretos"
+
+      modo="$MODO_PUERTOS"
+      if [ "$modo" = auto ]; then
+        modo=local
+        [ "$(cloud-id)" = gce ] && modo=nube
+      fi
+      PROM_BIND=127.0.0.1
+      [ "$modo" = local ] && PROM_BIND=0.0.0.0
+      export PROM_BIND
+
+      cd "$repo"
+      # La red puede fallar a media descarga: reintenta antes de encender
+      for intento in 1 2 3 4 5; do
+        docker compose -f compose.yaml -f compose.prod.yaml --profile monitoreo pull -q && break
+        echo "descarga: falló el intento $intento"
+        sleep 10
+      done
+      docker compose -f compose.yaml -f compose.prod.yaml --profile monitoreo up -d --wait --remove-orphans
+      echo "tienda encendida: $(git rev-parse --short HEAD), puertos en modo $modo"
+
+runcmd:
+  - [/usr/local/sbin/tienda-disco]
+  - [/usr/local/sbin/tienda-arranque]

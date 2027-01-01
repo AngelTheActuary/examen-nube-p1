@@ -1,0 +1,2 @@
+/usr/bin/cloud-init 26.2-0ubuntu1~24.04.3
+Valid schema /tmp/cloud-init.yaml
