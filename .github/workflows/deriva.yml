@@ -26,7 +26,7 @@ jobs:
       TF_VAR_mi_ip_cidr: ${{ vars.TF_VAR_MI_IP_CIDR }}
       TF_VAR_correo_alertas: ${{ vars.TF_VAR_CORREO_ALERTAS }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: google-github-actions/auth@v2
         with:
