@@ -1,4 +1,4 @@
-Versión: 1.0.0-67-g3de263c
+Versión: 1.0.0-88-g4366ce0-dirty
   ayuda      Va a mostrar esta lista
   construir  Construye las imágenes para esta máquina
   probar     Ejecutará las pruebas de inventario
@@ -17,4 +17,5 @@ OK: amtool check-config
 OK: terraform fmt
 OK: terraform init
 OK: terraform validate
+OK: revisar-alertas
 Fallas: 0

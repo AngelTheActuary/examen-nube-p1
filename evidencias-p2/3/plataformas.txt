@@ -1,26 +1,26 @@
-Name:      ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac
+Name:      ghcr.io/angeltheactuary/tienda-enrutador:1.0.0-84-gebdc1d0
 MediaType: application/vnd.oci.image.index.v1+json
-Digest:    sha256:6674238eeedb7d5b86446b506941320d3a199e0203f9ef10ba72fcf10d7eb4bd
+Digest:    sha256:a0adbe4dd89476495d1f591d54cf6088a4cbb779f0eaf61ddab248bb9e4e9abd
            
 Manifests: 
-  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:326d1748715eedb2e643959aa7829b56a74883676ac1adf0114f6a2b3051856d
+  Name:        ghcr.io/angeltheactuary/tienda-enrutador:1.0.0-84-gebdc1d0@sha256:da3f5851574ce9c91a408f18db7068f13db02d2147b4112927f65318883263b1
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    linux/amd64
                
-  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:f6674648f5d5320ea3c70920962a6517831c0417f0b16524826b5f54a39476a6
+  Name:        ghcr.io/angeltheactuary/tienda-enrutador:1.0.0-84-gebdc1d0@sha256:1142be71ef5c61565bcc980f0225393956141b31b9938f56d5b75f1005b5ec4c
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    linux/arm64
                
-  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:42ebc71a6e7ffd5d8358277fbe5d7616685751423f5fa9e1d52a21a932a223dd
+  Name:        ghcr.io/angeltheactuary/tienda-enrutador:1.0.0-84-gebdc1d0@sha256:7faca394c8b7ab451703eccc80de81115fe9d9f43a9bdfaffb0d54560282158c
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    unknown/unknown
   Annotations: 
-    vnd.docker.reference.digest: sha256:326d1748715eedb2e643959aa7829b56a74883676ac1adf0114f6a2b3051856d
+    vnd.docker.reference.digest: sha256:da3f5851574ce9c91a408f18db7068f13db02d2147b4112927f65318883263b1
     vnd.docker.reference.type:   attestation-manifest
                
-  Name:        ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:1d70f9ff9382d8a6567c6b0ff2944c69f57ba5dec65fa17df601dd67b68e8083
+  Name:        ghcr.io/angeltheactuary/tienda-enrutador:1.0.0-84-gebdc1d0@sha256:0d6a3abd9d0ab2ba3ecf2f2a2fd62cc5cc2c6107b46bb2142dba162ff3aade09
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    unknown/unknown
   Annotations: 
-    vnd.docker.reference.digest: sha256:f6674648f5d5320ea3c70920962a6517831c0417f0b16524826b5f54a39476a6
+    vnd.docker.reference.digest: sha256:1142be71ef5c61565bcc980f0225393956141b31b9938f56d5b75f1005b5ec4c
     vnd.docker.reference.type:   attestation-manifest

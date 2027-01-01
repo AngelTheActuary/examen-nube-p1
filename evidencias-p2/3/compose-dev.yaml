@@ -114,6 +114,118 @@ services:
         BASE: base
       additional_contexts:
         base: service:base
+  enrutador:
+    profiles:
+      - monitoreo
+    develop:
+      watch:
+        - path: /home/the_actuary/examen-nube-p1/servicios/enrutador
+          action: rebuild
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 0.5
+    image: ghcr.io/angeltheactuary/tienda-enrutador:desarrollo
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "134217728"
+    networks:
+      interna: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: volume
+        source: enr-datos
+        target: /datos
+        volume: {}
+      - type: bind
+        source: /home/the_actuary/examen-nube-p1/servicios/enrutador
+        target: /app
+        read_only: true
+        bind:
+          selinux: z
+    build:
+      context: /home/the_actuary/examen-nube-p1/servicios/enrutador
+      dockerfile: Dockerfile
+      args:
+        BASE: base
+      additional_contexts:
+        base: service:base
+  grafana:
+    profiles:
+      - monitoreo
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cpus: 1
+    environment:
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    image: grafana/grafana:13.4.1
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 5m
+    mem_limit: "536870912"
+    networks:
+      interna: null
+    read_only: true
+    secrets:
+      - source: grafana_admin
+        target: /run/secrets/grafana_admin
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10s
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: bind
+        source: /home/the_actuary/examen-nube-p1/monitoreo/grafana/aprovisionamiento
+        target: /etc/grafana/provisioning
+        read_only: true
+        bind:
+          selinux: z
+      - type: bind
+        source: /home/the_actuary/examen-nube-p1/monitoreo/grafana/dashboards
+        target: /var/lib/grafana-tableros
+        read_only: true
+        bind:
+          selinux: z
+      - type: volume
+        source: graf-datos
+        target: /var/lib/grafana
+        volume: {}
+    depends_on:
+      prometheus:
+        condition: service_started
+        required: true
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:3000/api/health
+      timeout: 3s
+      interval: 10s
+      retries: 5
+      start_period: 1m0s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 3000
+        published: "3000"
+        protocol: tcp
   inventario:
     develop:
       watch:
@@ -260,42 +372,6 @@ services:
         target: 9090
         published: "9090"
         protocol: tcp
-  receptor:
-    profiles:
-      - monitoreo
-    develop:
-      watch:
-        - path: /home/the_actuary/examen-nube-p1/servicios/receptor
-          action: rebuild
-    restart: unless-stopped
-    cap_drop:
-      - ALL
-    cpus: 0.5
-    image: ghcr.io/angeltheactuary/tienda-receptor:desarrollo
-    logging:
-      driver: json-file
-      options:
-        max-file: "3"
-        max-size: 5m
-    mem_limit: "134217728"
-    networks:
-      interna: null
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    stop_grace_period: 10s
-    tmpfs:
-      - /tmp
-    volumes:
-      - type: bind
-        source: /home/the_actuary/examen-nube-p1/servicios/receptor
-        target: /app
-        read_only: true
-        bind:
-          selinux: z
-    build:
-      context: /home/the_actuary/examen-nube-p1/servicios/receptor
-      dockerfile: Dockerfile
   web:
     develop:
       watch:
@@ -356,11 +432,18 @@ networks:
   interna:
     name: tienda_interna
 volumes:
+  enr-datos:
+    name: tienda_enr-datos
+  graf-datos:
+    name: tienda_graf-datos
   inv-datos:
     name: tienda_inv-datos
   prom-datos:
     name: tienda_prom-datos
 secrets:
+  grafana_admin:
+    name: tienda_grafana_admin
+    file: /home/the_actuary/examen-nube-p1/secretos/grafana_admin
   inventario_api_key:
     name: tienda_inventario_api_key
     file: /home/the_actuary/examen-nube-p1/secretos/inventario_api_key
