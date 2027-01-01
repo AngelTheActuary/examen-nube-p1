@@ -4,15 +4,16 @@
 
 services:
   catalogo:
-    image: ghcr.io/angeltheactuary/tienda-catalogo:1.0.0-72-ge3773ac@sha256:2b429d26d2b91d5db233ab6b1754034b375a43173124ff4343c75b5ee8ec5499
+    image: ghcr.io/angeltheactuary/tienda-catalogo:1.0.0-84-gebdc1d0@sha256:4e71270a018f3b108b12fa2e5d1c96f03bbb20e11f144dac246e7e8101b9d3d2
 
   web:
-    image: ghcr.io/angeltheactuary/tienda-web:1.0.0-72-ge3773ac@sha256:6674238eeedb7d5b86446b506941320d3a199e0203f9ef10ba72fcf10d7eb4bd
+    image: ghcr.io/angeltheactuary/tienda-web:1.0.0-84-gebdc1d0@sha256:2d25ffc371153d2055df5a0022c34671c83fadf5bc42512e32608f2e8b6a4730
 
   inventario:
-    image: ghcr.io/angeltheactuary/tienda-inventario:1.0.0-72-ge3773ac@sha256:18b3f0bbe940ce7295ce3ba2131478f1fd80d05927da000a0099786c48aaf563
+    image: ghcr.io/angeltheactuary/tienda-inventario:1.0.0-84-gebdc1d0@sha256:859930e0b35a4eb22d1658a2015746e4071c7c1920b8332f1e2f0fdbae94d4a4
 
-  enrutador: !reset null
+  enrutador:
+    image: ghcr.io/angeltheactuary/tienda-enrutador:1.0.0-84-gebdc1d0@sha256:a0adbe4dd89476495d1f591d54cf6088a4cbb779f0eaf61ddab248bb9e4e9abd
 
   prometheus:
     image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
