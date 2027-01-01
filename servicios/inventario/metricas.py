@@ -1,11 +1,10 @@
 # Autor: Omega
 # Fecha: 2026-12-30
-# Aqui se van a contar la speticiones y armar el texto en formato Prometheus para /metrics
+# Propósito: Aqui se van a contar la speticiones y armar el texto en formato Prometheus para /metrics
 
 #Agregué estos en 4.1
 import time
 import math
-from multiprocessing import get_context 
 ##
 
 from multiprocessing import get_context

@@ -1,6 +1,6 @@
 # Autor: Omega
 # Fecha: 2026-12-29
-# Aquí ingresé lo de sqlite y poder separarlo de las rutas de con Flask
+# Propósito: Aquí ingresé lo de sqlite y poder separarlo de las rutas de con Flask
 
 import sqlite3
 from contextlib import closing

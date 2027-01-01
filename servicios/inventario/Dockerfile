@@ -1,6 +1,6 @@
 # Autor: Omega
 # Fecha: 2026-12-29
-# Dockerfile en 2 etapas para inventario
+# Propósito: Dockerfile en 2 etapas para inventario
 
 # PRIMERA ETAPA: Instalación de paquetes
 FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS builder

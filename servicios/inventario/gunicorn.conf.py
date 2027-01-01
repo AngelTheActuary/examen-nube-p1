@@ -1,6 +1,6 @@
 # Autor: Omega
 # Fecha: 2026-12-29
-# Configuración básica de gunicorn (este se ocupa para correr inventario en producción)
+# Propósito: Configuración básica de gunicorn (este se ocupa para correr inventario en producción)
 
 import json
 
