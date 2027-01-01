@@ -85,6 +85,15 @@ else
     errores=$((errores + 1))
 fi
 
+# 9. Revisar que cada alerta tenga sus enlaces y su procedimiento
+if ./revisar-alertas.sh >"$registro" 2>&1; then
+    echo "OK: revisar-alertas"
+else
+    echo "FALLA: revisar-alertas"
+    tail -n 15 "$registro"
+    errores=$((errores + 1))
+fi
+
 # Resumen final y código de salida
 echo "Fallas: $errores"
 
