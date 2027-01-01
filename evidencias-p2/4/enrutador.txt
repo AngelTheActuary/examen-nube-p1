@@ -1,0 +1,234 @@
+
+== 18:41:16 1. Es el mismo aviso crítico (enviado dos veces). 
+firing: recibido
+firing: recibido
+[
+  {
+    "canal": "critico",
+    "estado": "disparando",
+    "hora": "2027-01-01T00:41:18+00:00",
+    "cierre": null,
+    "alerta": "PruebaCritica",
+    "severidad": "critica",
+    "huella": "d989cc91856ff2e8"
+  },
+  {
+    "canal": "vigilante",
+    "estado": "disparando",
+    "hora": "2026-12-31T23:10:33+00:00",
+    "cierre": null,
+    "alerta": "Vigilante",
+    "severidad": "ninguna",
+    "huella": "4c90e7edb702b012"
+  }
+]
+
+
+== 18:41:23 2. Alert manager apagado
+Esperando 640 s para escalar
+
+== 18:52:03 3. Escalado y emergencia
+[
+  {
+    "canal": "emergencia",
+    "estado": "disparando",
+    "hora": "2027-01-01T00:50:13+00:00",
+    "cierre": null,
+    "alerta": "LatidoPerdido",
+    "severidad": "critica",
+    "huella": "latido-perdido"
+  },
+  {
+    "canal": "escalado",
+    "estado": "disparando",
+    "hora": "2027-01-01T00:46:23+00:00",
+    "cierre": null,
+    "alerta": "PruebaCritica",
+    "severidad": "critica",
+    "huella": "d989cc91856ff2e8"
+  },
+  {
+    "canal": "critico",
+    "estado": "disparando",
+    "hora": "2027-01-01T00:41:18+00:00",
+    "cierre": null,
+    "alerta": "PruebaCritica",
+    "severidad": "critica",
+    "huella": "d989cc91856ff2e8"
+  },
+  {
+    "canal": "vigilante",
+    "estado": "disparando",
+    "hora": "2026-12-31T23:10:33+00:00",
+    "cierre": null,
+    "alerta": "Vigilante",
+    "severidad": "ninguna",
+    "huella": "4c90e7edb702b012"
+  }
+]
+
+# HELP enrutador_avisos_total son avisos que se empezaron a disparar o se resolvieron
+# TYPE enrutador_avisos_total counter
+enrutador_avisos_total{canal="critico",estado="disparando"} 1
+enrutador_avisos_total{canal="critico",estado="resuelto"} 0
+enrutador_avisos_total{canal="emergencia",estado="disparando"} 1
+enrutador_avisos_total{canal="emergencia",estado="resuelto"} 0
+enrutador_avisos_total{canal="escalado",estado="disparando"} 1
+enrutador_avisos_total{canal="escalado",estado="resuelto"} 0
+enrutador_avisos_total{canal="vigilante",estado="disparando"} 1
+enrutador_avisos_total{canal="vigilante",estado="resuelto"} 0
+# HELP enrutador_escalados_total Alertas críticas reenviadas al canal de estatdo
+# TYPE enrutador_escalados_total counter
+enrutador_escalados_total 1
+# HELP enrutador_ultimo_latido_timestamp_seconds es la hora del último vigilante y será 0 si no ha llegado aún
+# TYPE enrutador_ultimo_latido_timestamp_seconds gauge
+enrutador_ultimo_latido_timestamp_seconds 1798764013.320
+
+
+== 18:52:07 4. Avisos sin duplicar
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.17kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.05kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.14.11-alpine3.25@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.14.11-alpine3.25@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+#5 resolve docker.io/library/python:3.14.11-alpine3.25@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 183B done
+#6 DONE 0.0s
+
+#7 [4/5] COPY --chmod=644 salud.py /usr/local/lib/salud.py
+#7 CACHED
+
+#8 [2/5] WORKDIR /app
+#8 CACHED
+
+#9 [3/5] COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
+#9 CACHED
+
+#10 [5/5] RUN apk upgrade --no-cache && pip uninstall -y pip && adduser -D -H -u 10001 app
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:8da12f7c5e67ce2ee78a06fb9abbc7c7e88f0a454684dbf004fb840779a661c0 done
+#11 exporting config sha256:154b5a6f67dfad0f2f0cac0c8b5ba4abed62b4eb24185b63e6672de5b06ef994 done
+#11 exporting attestation manifest sha256:c00b15ae282f5f15092fc7cb8b65b8e18f2dc2106d36ab1796a63ca84cb29cf1 0.0s done
+#11 exporting manifest list sha256:cebd82ace3950980544d875700ce85faf1af746781c07f7b0cd852c4032209ef 0.0s done
+#11 naming to ghcr.io/angeltheactuary/tienda-base:desarrollo done
+#11 unpacking to ghcr.io/angeltheactuary/tienda-base:desarrollo 0.0s done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+[
+  {
+    "canal": "emergencia",
+    "estado": "disparando",
+    "hora": "2027-01-01T00:50:13+00:00",
+    "cierre": null,
+    "alerta": "LatidoPerdido",
+    "severidad": "critica",
+    "huella": "latido-perdido"
+  },
+  {
+    "canal": "escalado",
+    "estado": "disparando",
+    "hora": "2027-01-01T00:46:23+00:00",
+    "cierre": null,
+    "alerta": "PruebaCritica",
+    "severidad": "critica",
+    "huella": "d989cc91856ff2e8"
+  },
+  {
+    "canal": "critico",
+    "estado": "disparando",
+    "hora": "2027-01-01T00:41:18+00:00",
+    "cierre": null,
+    "alerta": "PruebaCritica",
+    "severidad": "critica",
+    "huella": "d989cc91856ff2e8"
+  },
+  {
+    "canal": "vigilante",
+    "estado": "disparando",
+    "hora": "2026-12-31T23:10:33+00:00",
+    "cierre": null,
+    "alerta": "Vigilante",
+    "severidad": "ninguna",
+    "huella": "4c90e7edb702b012"
+  }
+]
+
+
+== 18:52:17 5. Alert manager y prueba ambos encendidos
+resolved: recibido
+Esperando 150 s para que llegue el otro latdido de Alert Manager
+[
+  {
+    "canal": "emergencia",
+    "estado": "resuelto",
+    "hora": "2027-01-01T00:50:13+00:00",
+    "cierre": "2027-01-01T00:52:48+00:00",
+    "alerta": "LatidoPerdido",
+    "severidad": "critica",
+    "huella": "latido-perdido"
+  },
+  {
+    "canal": "escalado",
+    "estado": "resuelto",
+    "hora": "2027-01-01T00:46:23+00:00",
+    "cierre": "2027-01-01T00:52:20+00:00",
+    "alerta": "PruebaCritica",
+    "severidad": "critica",
+    "huella": "d989cc91856ff2e8"
+  },
+  {
+    "canal": "critico",
+    "estado": "resuelto",
+    "hora": "2027-01-01T00:41:18+00:00",
+    "cierre": "2027-01-01T00:52:20+00:00",
+    "alerta": "PruebaCritica",
+    "severidad": "critica",
+    "huella": "d989cc91856ff2e8"
+  },
+  {
+    "canal": "vigilante",
+    "estado": "disparando",
+    "hora": "2026-12-31T23:10:33+00:00",
+    "cierre": null,
+    "alerta": "Vigilante",
+    "severidad": "ninguna",
+    "huella": "4c90e7edb702b012"
+  }
+]
+
+# HELP enrutador_avisos_total son avisos que se empezaron a disparar o se resolvieron
+# TYPE enrutador_avisos_total counter
+enrutador_avisos_total{canal="critico",estado="disparando"} 1
+enrutador_avisos_total{canal="critico",estado="resuelto"} 1
+enrutador_avisos_total{canal="emergencia",estado="disparando"} 1
+enrutador_avisos_total{canal="emergencia",estado="resuelto"} 1
+enrutador_avisos_total{canal="escalado",estado="disparando"} 1
+enrutador_avisos_total{canal="escalado",estado="resuelto"} 1
+enrutador_avisos_total{canal="vigilante",estado="disparando"} 1
+enrutador_avisos_total{canal="vigilante",estado="resuelto"} 0
+# HELP enrutador_escalados_total Alertas críticas reenviadas al canal de estatdo
+# TYPE enrutador_escalados_total counter
+enrutador_escalados_total 1
+# HELP enrutador_ultimo_latido_timestamp_seconds es la hora del último vigilante y será 0 si no ha llegado aún
+# TYPE enrutador_ultimo_latido_timestamp_seconds gauge
+enrutador_ultimo_latido_timestamp_seconds 1798764768.202
+

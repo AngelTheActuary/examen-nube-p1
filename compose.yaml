@@ -1,6 +1,6 @@
 # Autor: OMEGA
 # Fecha: 2026-12-15
-# Proposito: orquesta catalogo, web, receptor y el perfil de monitoreo
+# Proposito: orquesta catalogo, web, enrutador y el perfil de monitoreo
 name: tienda
 
 x-comunes: &comunes
@@ -36,9 +36,11 @@ services:
       catalogo:
         condition: service_healthy
 
-  receptor:
+  enrutador:
     <<: *comunes
-    image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-receptor:${VERSION:-desarrollo}
+    image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-enrutador:${VERSION:-desarrollo}
+    volumes:
+      - enr-datos:/datos
     networks: [interna]
     profiles: [monitoreo]
 
@@ -163,6 +165,7 @@ volumes:
   prom-datos:
   inv-datos:
   graf-datos:
+  enr-datos:
 
 secrets:
   inventario_api_key:

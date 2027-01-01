@@ -12,7 +12,7 @@ services:
   inventario:
     image: ghcr.io/angeltheactuary/tienda-inventario:1.0.0-72-ge3773ac@sha256:18b3f0bbe940ce7295ce3ba2131478f1fd80d05927da000a0099786c48aaf563
 
-  receptor: !reset null
+  enrutador: !reset null
 
   prometheus:
     image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c

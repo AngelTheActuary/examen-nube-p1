@@ -42,14 +42,19 @@ services:
         - action: rebuild
           path: ./servicios/base
 
-  receptor:
-    build: ./servicios/receptor
+  enrutador:
+    build:
+      context: ./servicios/enrutador
+      args:
+        BASE: base
+      additional_contexts:
+        base: service:base
     volumes:
-      - ./servicios/receptor:/app:ro,z
+      - ./servicios/enrutador:/app:ro,z
     develop:
       watch:
         - action: rebuild
-          path: ./servicios/receptor
+          path: ./servicios/enrutador
 
   inventario:
     build: ./servicios/inventario
