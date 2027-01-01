@@ -40,6 +40,7 @@ updates:
       - "/servicios/inventario"
       - "/servicios/catalogo"
       - "/servicios/web"
+      - "/servicios/base"
      schedule:
       interval: "weekly"
      # Máximo 5 pull requests abiertos al mismo tiempo
