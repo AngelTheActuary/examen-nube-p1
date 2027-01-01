@@ -1,0 +1,44 @@
+== Máquina local, vista desde Fedora
+Name:           tienda-local
+State:          running
+CPU(s):         2
+CPU time:       648.3s
+Max memory:     2097152 KiB
+Capacity:       10.000 GiB
+Allocation:     4.393 GiB
+Physical:       4.393 GiB
+
+== Escrito desde dentro de la máquina, por la carpeta montada
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+status: done
+extended_status: done
+boot_status_code: enabled-by-generator
+last_update: Thu, 01 Jan 1970 00:05:27 +0000
+detail: DataSourceNoCloud [seed=/dev/sr0]
+errors: []
+recoverable_errors: {}
+TARGET          SOURCE     FSTYPE   OPTIONS
+/mnt/evidencias evidencias virtiofs rw,relatime
+               total        used        free      shared  buff/cache   available
+Mem:           1.9Gi       854Mi       158Mi       1.4Mi       1.1Gi       1.1Gi
+Swap:          1.0Gi        39Mi       984Mi
+tienda-grafana-1 Up 6 minutes (healthy)
+tienda-web-1 Up 6 minutes (healthy)
+tienda-inventario-1 Up 6 minutes (healthy)
+tienda-prometheus-1 Up 6 minutes
+tienda-alertmanager-1 Up 6 minutes
+tienda-blackbox-1 Up 6 minutes
+tienda-enrutador-1 Up 6 minutes (healthy)
+tienda-node-exporter-1 Up 6 minutes
+tienda-catalogo-1 Up 6 minutes (healthy)
+== Comprobaciones desde Fedora contra 192.168.122.79
+página de la tienda: 200
+/salud: 200
+destinos de Prometheus:
+enrutador enrutador up
+nodo - up
+prometheus - up
+sonda web up
+tienda catalogo up
+tienda inventario up
+tienda web up
