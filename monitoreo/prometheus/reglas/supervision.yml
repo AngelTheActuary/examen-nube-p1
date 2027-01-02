@@ -2,4 +2,52 @@
 # Fecha: 2026-12-26
 # Propósito: Este es para las alertas de la capa de supervisión
 
-groups: []
+groups:
+  - name: supervision
+    rules:
+      # La métrica llega hasta con 45 s de atraso normal (15 del ciclo y 30 de la lectura): "for" evita falsas alarmas
+      - alert: SupervisorSinLatido
+        expr: time() - supervisor_ultimo_ciclo_timestamp_seconds > 60
+        for: 30s
+        labels:
+          severidad: critica
+          sistema: supervision
+        annotations:
+          resumen: "El supervisor no da señales de vida"
+          descripcion: "Su último ciclo completo terminó hace {{ $value | humanizeDuration }}; nadie reinicia contenedores enfermos."
+          runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/SupervisorSinLatido.md"
+          dashboard_url: "http://127.0.0.1:3000/d/tienda-anfitrion"
+
+      # increase() estima: 2 reinicios reales pueden salir como 2.1; round() evita que eso cuente como "más de 2"
+      - alert: ReiniciosFrecuentes
+        expr: round(increase(supervisor_reinicios_total[10m])) > 2
+        labels:
+          severidad: advertencia
+          sistema: supervision
+        annotations:
+          resumen: "{{ $labels.contenedor }} se reinicia demasiado"
+          descripcion: "El supervisor reinició {{ $labels.contenedor }} {{ $value }} veces en 10 minutos."
+          runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/ReiniciosFrecuentes.md"
+          dashboard_url: "http://127.0.0.1:3000/d/tienda-anfitrion"
+
+      - alert: SupervisorRendido
+        expr: supervisor_rendido == 1
+        labels:
+          severidad: critica
+          sistema: supervision
+        annotations:
+          resumen: "El supervisor se rindió con {{ $labels.contenedor }}"
+          descripcion: "{{ $labels.contenedor }} sigue enfermo después de agotar sus reinicios; necesita a una persona."
+          runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/SupervisorRendido.md"
+          dashboard_url: "http://127.0.0.1:3000/d/tienda-anfitrion"
+
+      - alert: RespaldoAtrasado
+        expr: time() - tienda_respaldo_ultimo_exito_timestamp_seconds > 20 * 60
+        labels:
+          severidad: advertencia
+          sistema: supervision
+        annotations:
+          resumen: "El respaldo está atrasado"
+          descripcion: "El último respaldo exitoso terminó hace {{ $value | humanizeDuration }}; debe haber uno cada 15 minutos."
+          runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/RespaldoAtrasado.md"
+          dashboard_url: "http://127.0.0.1:3000/d/tienda-anfitrion"

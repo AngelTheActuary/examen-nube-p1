@@ -1,0 +1,80 @@
+# Autor: Omega
+# Fecha: 2027-01-02
+# Propósito: cada alerta de supervisión dispara cuando debe y calla cuando no
+
+rule_files:
+  - ../reglas/supervision.yml
+
+evaluation_interval: 15s
+
+tests:
+  # En las pruebas el reloj empieza en 0: una marca que vale 0 envejece un segundo por segundo
+  - name: supervisor detenido y respaldo viejo
+    interval: 15s
+    input_series:
+      - series: 'supervisor_ultimo_ciclo_timestamp_seconds'
+        values: '0x100'
+      - series: 'tienda_respaldo_ultimo_exito_timestamp_seconds'
+        values: '0x100'
+    promql_expr_test:
+      # A los 60 s exactos nadie dispara; a los 2 minutos solo el supervisor; a los 21, los dos
+      - expr: count(ALERTS{alertstate="firing"}) or vector(0)
+        eval_time: 1m
+        exp_samples: [{labels: '{}', value: 0}]
+      - expr: count by (alertname, severidad, sistema) (ALERTS{alertstate="firing"})
+        eval_time: 2m
+        exp_samples:
+          - {labels: '{alertname="SupervisorSinLatido", severidad="critica", sistema="supervision"}', value: 1}
+      - expr: count by (alertname, severidad, sistema) (ALERTS{alertstate="firing"})
+        eval_time: 21m
+        exp_samples:
+          - {labels: '{alertname="SupervisorSinLatido", severidad="critica", sistema="supervision"}', value: 1}
+          - {labels: '{alertname="RespaldoAtrasado", severidad="advertencia", sistema="supervision"}', value: 1}
+
+  - name: supervisor vivo, con una lectura cada 30 segundos
+    interval: 30s
+    input_series:
+      - series: 'supervisor_ultimo_ciclo_timestamp_seconds'
+        values: '0+30x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SupervisorSinLatido
+        exp_alerts: []
+
+  # Tres reinicios de catalogo disparan; dos de web, no
+  - name: reinicios en 10 minutos
+    interval: 30s
+    input_series:
+      - series: 'supervisor_reinicios_total{contenedor="catalogo"}'
+        values: '0x5 1x5 2x5 3x10'
+      - series: 'supervisor_reinicios_total{contenedor="web"}'
+        values: '0x5 1x5 2x15'
+    promql_expr_test:
+      - expr: count by (alertname, contenedor, severidad) (ALERTS{alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{alertname="ReiniciosFrecuentes", contenedor="catalogo", severidad="advertencia"}', value: 1}
+
+  - name: se rinde con catalogo y no con web
+    interval: 30s
+    input_series:
+      - series: 'supervisor_rendido{contenedor="catalogo"}'
+        values: '0x3 1x5'
+      - series: 'supervisor_rendido{contenedor="web"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: SupervisorRendido
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: SupervisorRendido
+        exp_alerts:
+          - exp_labels:
+              contenedor: catalogo
+              severidad: critica
+              sistema: supervision
+            exp_annotations:
+              resumen: "El supervisor se rindió con catalogo"
+              descripcion: "catalogo sigue enfermo después de agotar sus reinicios; necesita a una persona."
+              runbook_url: "https://github.com/AngelTheActuary/examen-nube-p1/blob/main/runbooks/SupervisorRendido.md"
+              dashboard_url: "http://127.0.0.1:3000/d/tienda-anfitrion"

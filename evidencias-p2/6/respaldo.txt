@@ -1,0 +1,26 @@
+TEMPORIZADOR
+NEXT                        LEFT LAST PASSED UNIT                  ACTIVATES
+Sat 2027-01-02 09:15:34 UTC 9min -         - tienda-respaldo.timer tienda-respaldo.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+
+RESPALDO
+carpetas antes: ["prueba-respaldo","Tienda"]
+servicio de respaldo: bien
+total 136K
+-rw------- 1 root root 134K Jan  2 09:06 tienda-20270102T090624Z.tar.gz
+# TYPE tienda_respaldo_ultimo_exito_timestamp_seconds gauge
+tienda_respaldo_ultimo_exito_timestamp_seconds 1798880784
+# TYPE tienda_respaldo_bytes gauge
+tienda_respaldo_bytes 136511
+
+DESTRUCCION DEL VOLUMEN DE GRAFANA
+tienda-grafana-1
+tienda_graf-datos
+volumenes de Grafana: 0
+
+RESTAURACION
+restaurado: tienda-20270102T090624Z.tar.gz
+tienda.service: active
+carpetas despues: ["prueba-respaldo","Tienda"]
