@@ -46,7 +46,7 @@ resource "google_compute_instance" "vm" {
   # Disco de arranque que se instala en UBuntu 24.04 LTS 
   boot_disk {
     initialize_params {
-      image = data.google_compute_image.ubuntu.self_link
+      image = data.google_compute_image.tienda_base.self_link
       size  = 20
       type  = "pd-standard"
     }
@@ -98,4 +98,10 @@ resource "google_compute_instance" "vm" {
     google_project_iam_member.vm,
   ]
 
+}
+
+# IMAGEN PROPIA: se busca por familia, asi Terraform toma siempre la version mas reciente
+data "google_compute_image" "tienda_base" {
+  family  = "tienda-base"
+  project = var.proyecto
 }

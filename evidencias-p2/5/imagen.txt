@@ -1,1 +1,15 @@
 Ubuntu limpio (e2-small): /salud respondió a los 568 segundos
+
+DESCRIPCION DE LA IMAGEN
+archiveSizeBytes: '3749773120'
+creationTimestamp: '2027-01-01T18:09:17.800-08:00'
+diskSizeGb: '20'
+family: tienda-base
+labels:
+  examen: p2
+  version: 5458a9f
+name: tienda-base-v1
+status: READY
+
+Imagen propia tienda-base (e2-small): /salud respondió a los 77 segundos
+
