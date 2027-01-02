@@ -129,6 +129,8 @@ services:
     command:
       - --path.procfs=/host/proc
       - --path.sysfs=/host/sys
+      # Lee los archivos .prom que escriben el supervisor y los respaldos
+      - --collector.textfile.directory=/host/root/var/lib/tienda/metricas
       - --path.rootfs=/host/root
     volumes:
       - /proc:/host/proc:ro

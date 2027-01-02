@@ -12,6 +12,14 @@ users:
     sudo: "ALL=(ALL) NOPASSWD:ALL"
     ssh_authorized_keys:
       - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJtgQoBb6KT3lRqm8GeNuyNFpkUhrU+66Z1rfJ0cbpRK
+  # Identidad del supervisor: sin sesión y con acceso a Docker
+  - name: supervisor
+    gecos: Supervisor de la tienda
+    system: true
+    no_create_home: true
+    shell: /usr/sbin/nologin
+    lock_passwd: true
+    groups: docker
 
 package_update: true
 package_upgrade: true
@@ -35,6 +43,17 @@ write_files:
       REPO_REF=parte-2
       # Publicación de puertos. local: Prometheus visible en la IP; nube: solo por túnel; auto: lo decide la máquina
       MODO_PUERTOS=auto
+
+  - path: /etc/tienda/supervisor.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      # Configuración del supervisor de contenedores
+      INTERVALO_SEGUNDOS=15
+      UMBRAL_ENFERMO=3
+      MAX_REINICIOS=3
+      VENTANA_SEGUNDOS=600
+      CARPETA_METRICAS=/var/lib/tienda/metricas
 
   - path: /usr/local/sbin/tienda-disco
     owner: root:root
@@ -124,6 +143,10 @@ write_files:
       # Ahora systemd enciende la tienda; recargar aplica solo cambios
       echo "PROM_BIND=$PROM_BIND" > /etc/tienda/puertos.env
       systemctl daemon-reload
+      # El supervisor escribe aquí sus métricas y Node Exporter las lee
+      install -d -o supervisor -g supervisor -m 0755 /var/lib/tienda/metricas
+      systemctl enable tienda-supervisor.service
+      systemctl restart tienda-supervisor.service || echo "supervisor: no encendió"
       systemctl enable tienda.service
       systemctl reload-or-restart tienda.service
       echo "tienda encendida: $(git rev-parse --short HEAD), puertos en modo $modo"
@@ -153,6 +176,44 @@ write_files:
       PrivateTmp=yes
       ProtectHome=yes
       ProtectSystem=strict
+
+  - path: /etc/systemd/system/tienda-supervisor.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      # Autor: Omega
+      # Fecha: 2027-01-02
+      # Proposito: mantener vivo al supervisor de contenedores, con los permisos minimos
+
+      [Unit]
+      Description=Supervisor de contenedores enfermos de la tienda
+      Wants=docker.service
+      After=docker.service
+      RequiresMountsFor=/var/lib/tienda
+      # Si muere 5 veces en 5 minutos, systemd deja de insistir y avisa
+      StartLimitIntervalSec=300
+      StartLimitBurst=5
+      OnFailure=aviso-falla@%n.service
+
+      [Service]
+      Type=notify
+      WatchdogSec=60
+      Restart=always
+      RestartSec=5
+      User=supervisor
+      EnvironmentFile=/etc/tienda/supervisor.conf
+      ExecStart=/opt/tienda/supervision/supervisor
+
+      # RESTRICCIONES
+      NoNewPrivileges=yes
+      ProtectSystem=strict
+      ProtectHome=yes
+      PrivateTmp=yes
+      ReadWritePaths=/var/lib/tienda/metricas
+      MemoryMax=64M
+
+      [Install]
+      WantedBy=multi-user.target
 
   - path: /etc/systemd/system/tienda.service
     owner: root:root

@@ -1,0 +1,33 @@
+# Autor: Omega
+# Fecha: 2027-01-02
+# Proposito: mantener vivo al supervisor de contenedores, con los permisos minimos
+
+[Unit]
+Description=Supervisor de contenedores enfermos de la tienda
+Wants=docker.service
+After=docker.service
+RequiresMountsFor=/var/lib/tienda
+# Si muere 5 veces en 5 minutos, systemd deja de insistir y avisa
+StartLimitIntervalSec=300
+StartLimitBurst=5
+OnFailure=aviso-falla@%n.service
+
+[Service]
+Type=notify
+WatchdogSec=60
+Restart=always
+RestartSec=5
+User=supervisor
+EnvironmentFile=/etc/tienda/supervisor.conf
+ExecStart=/opt/tienda/supervision/supervisor
+
+# RESTRICCIONES
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/tienda/metricas
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

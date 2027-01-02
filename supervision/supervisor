@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+# Autor: Omega
+# Fecha: 2027-01-02
+# Proposito: Reiniciar los contendeores qu eetsén enfo=ermos, vigilar los contenedores de la tienda y guardar las bitácoras en JSON y exportar esas métrcias
+
+import http.client
+import json
+import os
+import socket
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+# Dónde se escuhcha el servicio de Docker
+RUTA_SOCKET_DOCKER = "/run/docker.sock"
+
+def cargar_configuracion():
+  # Lectuira de varibales de entorno
+  intervalo = int(os.environ["INTERVALO_SEGUNDOS"])
+  umbral_enfermo = int(os.environ["UMBRAL_ENFERMO"])
+  max_reinicios = int(os.environ["MAX_REINICIOS"])
+  ventana_segundos = int(os.environ["VENTANA_SEGUNDOS"])
+  carpeta_metricas = Path(os.environ["CARPETA_METRICAS"])
+  archivo_metricas = carpeta_metricas / "supervisor.prom"
+
+  # Si no aparece la URL enrutadora definida voy a colocar la dirección local por defecto
+  url_enrutador = os.environ.get("ENRUTADOR_URL", "http://127.0.0.1:9000")
+
+  configuracion = {
+    "intervalo": intervalo,
+    "umbral": umbral_enfermo,
+    "max_reinicios": max_reinicios,
+    "ventana": ventana_segundos,
+    "archivo_metricas": archivo_metricas,
+    "url_enrutador": url_enrutador
+  }
+  return configuracion
+
+def escribir_bitacora(decision, **datos_extra):
+  # Diccionario
+  registro={"decision": decision}
+  for clave, valor in datos_extra.items():
+    registro[clave]=valor
+  linea_json=json.dumps(registro, ensure_ascii=False)
+  print(linea_json, flush=True)
+
+def avisar_a_systemd(mensaje):
+  ruta_socket=os.environ.get("NOTIFY_SOCKET")
+  if not ruta_socket:
+    return
+  if ruta_socket.startswith("@"):
+    ruta_socket="\0"+ruta_socket[1:]
+  
+  with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as canal:
+    canal.sendto(mensaje.encode("utf-8"), ruta_socket)
+  
+class ConexionDockerUnix(http.client.HTTPConnection):
+  # Subclase de HTTP que usa un socket local de Docker ("de LIBRA") y no un puerto TCP
+  def connect(self):
+    self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    self.sock.settimeout(self.timeout)
+    self.sock.connect(RUTA_SOCKET_DOCKER) 
+
+def llamar_api_docker(metodo, ruta):
+  # Esto abre una conexión al API de Docker  manda una petición y cierra el socket cuando termina
+  conexion=ConexionDockerUnix("docker", timeout=30)
+  try:
+    conexion.request(metodo, ruta)
+    respuesta=conexion.getresponse()
+    cuerpo=respuesta.read()
+
+    if respuesta.status>=400:
+      detalle=cuerpo[:200]
+      raise OSError(f"La respuesta del DOCKER de libra fue {respuesta.status}: {detalle!r}")
+    
+    if len(cuerpo)==0:
+      return None
+    
+    return json.loads(cuerpo)
+  finally:
+    conexion.close()
+
+def obtener_contenedores_tienda():
+  # Le pedirá al Docker de LIbra los contenedores que del proyecto 'tienda'
+  filtros = {
+    "label": [
+      "com.docker.compose.project=tienda",
+      "com.docker.compose.oneoff=False",
+    ]
+  }
+  filtros_como_texto = json.dumps(filtros)
+  filtros_codificados = urllib.parse.quote(filtros_como_texto)
+  ruta = "/containers/json?filters="+filtros_codificados
+  return llamar_api_docker("GET", ruta)
+
+def reiniciar_contenedor_docker(id_contenedor):
+  ruta=f"/containers/{id_contenedor}/restart?t=10"
+  llamar_api_docker("POST",ruta)
+
+def enviar_aviso_enrutador(url_enrutador, nombre_contenedor, estado_alerta):
+  # Construcción del JSON que va a decolver True si se envió bien
+  etiquetas={
+    "alertname": nombre_contenedor,
+    "severidad": "critica",
+  }
+  alerta={
+    "status": estado_alerta,
+    "fingerprint": f"supervisor-{nombre_contenedor}",
+    "labels": etiquetas,
+  }
+  paquete = {
+    "alerts": [alerta],
+  }
+
+  cuerpo_bytes = json.dumps(paquete).encode("utf-8")
+  url_destino = f"{url_enrutador}/alerta?canal=supervisor"
+  peticion = urllib.request.Request (
+    url_destino,
+    data=cuerpo_bytes,
+    headers={"Content-TYpe": "application/json"},
+    method="POST",
+  )
+
+  try:
+    with urllib.request.urlopen(peticion, timeout=5) as respuesta:
+      respuesta.read()
+  except OSError as error:
+    # Si el enrutador no responde, va a gauradar el intento en la bitácora para poder volver a encenderlo
+    escribir_bitacora(
+      "aviso_pendiente",
+      contenedor=nombre_contenedor,
+      estado=estado_alerta,
+      error=str(error),
+    )
+    return False
+  
+  escribir_bitacora("avisar", contenedor=nombre_contenedor, estado=estado_alerta)
+  return True
+
+def obtener_estado_contenedor(memoria, nombre_contenedor):
+  if nombre_contenedor not in memoria:
+    memoria[nombre_contenedor]={
+      "fallos_seguidos": 0,
+      "tiempos_reinicios": [],
+      "total_reinicios": 0,
+      "rendido": False,
+      "aviso_pendiente": None,
+    }
+  return memoria[nombre_contenedor]
+
+def filtrar_reinicios_recientes(lista_tiempos, ahora, ventana_segundos):
+  tiempos_validos=[]
+  for marca_tiempo in lista_tiempos:
+    edad_segundos = ahora-marca_tiempo
+    if edad_segundos < ventana_segundos:
+      tiempos_validos.append(marca_tiempo)
+  return tiempos_validos
+
+def manejar_falla_contenedor(nombre, id_contenedor, ficha, configuracion):
+  # Sumará fallos
+  ficha["fallos_seguidos"]=ficha["fallos_seguidos"]+1
+  ahora=time.monotonic()
+  ficha["tiempos_reinicios"] = filtrar_reinicios_recientes(
+    ficha["tiempos_reinicios"],
+    ahora,
+    configuracion["ventana"],  
+  )
+
+  reinicios_en_ventana=len(ficha["tiempos_reinicios"])
+
+  #este es el CASO cuando no Juntan suficientes fallos seguidos para reiniciar
+  if ficha["fallos_seguidos"] < configuracion["umbral"]:
+    escribir_bitacora(
+      "esperar",
+      contenedor=nombre,
+      revision=ficha["fallos_seguidos"],
+      umbral=configuracion["umbral"],
+    )
+    return
+  
+  # CASO en el que ya alcanzó el máximo de reinicios permitidos en la ventana y va a mandar un aviso
+  if reinicios_en_ventana >= configuracion["max_reinicios"]:
+    ficha["rendido"]=True
+    ficha["aviso_pendiente"]="firing"
+    escribir_bitacora(
+      "rendirse",
+      contenedor=nombre,
+      reinicios=reinicios_en_ventana,
+      ventana=configuracion["ventana"],
+    )
+    return
+  
+  # REINICIO DEL CONTENEDOR
+  # Se anota el reinicio antes de llamar al auténtido DOCKER de libra XD, y cuente el límite cyuando falle
+  ficha["fallos_seguidos"]=0
+  ficha["tiempos_reinicios"].append(ahora)
+  ficha["total_reinicios"]=ficha["total_reinicios"]+1
+
+  escribir_bitacora(
+    "reiniciar",
+    contenedor=nombre,
+    reinicio=len(ficha["tiempos_reinicios"]),
+    limite=configuracion["max_reinicios"],
+  )
+
+  # ENVIO DE AVISO AL watchdog antes porque el reinicio del contenedor puede tardar
+  avisar_a_systemd("WATCHDOG=1")
+  reiniciar_contenedor_docker(id_contenedor)
+
+def revisar_un_contenedor(contenedor, memoria, configuracion):
+  nombre = contenedor["Labels"]["com.docker.compose.service"]
+  estado_texto = contenedor["Status"]
+  id_contenedor = contenedor["Id"]
+  ficha = obtener_estado_contenedor(memoria, nombre)
+  
+  esta_enfermo = "(unhealthy)" in estado_texto
+  
+  if not esta_enfermo:
+    ficha["fallos_seguidos"] = 0
+    if ficha["rendido"] and "(healthy)" in estado_texto:
+      ficha["rendido"] = False
+      ficha["aviso_pendiente"] = "resolved"
+      escribir_bitacora("recuperado", contenedor=nombre)
+  elif not ficha["rendido"]:
+    manejar_falla_contenedor(nombre, id_contenedor, ficha, configuracion)
+  
+  # Si llega a haber un aviso nuevo, sen envía
+  if ficha["aviso_pendiente"] is not None:
+    se_envio=enviar_aviso_enrutador(
+      configuracion["url_enrutador"],
+      nombre,
+      ficha["aviso_pendiente"],
+    )
+    if se_envio:
+      ficha["aviso_pendiente"]=None
+
+def guardar_metricas_prometheus(archivo_metricas, memoria):
+  # POne el texto en formato de Prometheus (como el prometeo de la facultad de ciencias)
+  timestamp_actual=int(time.time())
+  nombres_ordenados=sorted(memoria.keys())
+
+  lineas= [
+    "# TYPE supervisor_ultimo_ciclo_timestamp_seconds gauge",
+    f"supervisor_ultimo_ciclo_timestamp_seconds {timestamp_actual}",
+    "# TYPE supervisor_reinicios_total counter",
+  ]
+
+  for nombre in nombres_ordenados:
+    total=memoria[nombre]["total_reinicios"]
+    lineas.append(f'supervisor_reinicios_total{{contenedor="{nombre}"}} {total}')
+  
+  lineas.append("# TYPE supervisor_rendido gauge")
+  for nombre in nombres_ordenados:
+    if memoria[nombre]["rendido"]:
+      valor_rendido=1
+    else:
+      valor_rendido=0
+    lineas.append(f'supervisor_rendido{{contenedor="{nombre}"}} {valor_rendido}')
+  
+  contenido="\n".join(lineas)+"\n"
+
+  archivo_temporal = archivo_metricas.with_suffix(".tmp")
+  archivo_temporal.write_text(contenido, encoding="utf-8")
+  archivo_temporal.replace(archivo_metricas)
+
+def ejecutar_un_ciclo(memoria, configuracion):
+  contenedores=obtener_contenedores_tienda()
+
+  for contenedor in contenedores:
+    try:
+      revisar_un_contenedor(contenedor, memoria, configuracion)
+    except (OSError, http.client.HTTPException) as error:
+      # POR SI FALLÓ revisar un cotenedor, s eva a registrar el error
+      nombre_lista=contenedor["Names"][0]
+      escribir_bitacora("error", contenedor=nombre_lista, error=str(error))
+  
+  guardar_metricas_prometheus(configuracion["archivo_metricas"], memoria)
+
+def main():
+  configuracion=cargar_configuracion()
+  memoria_contenedores={}
+
+  escribir_bitacora(
+    "iniciar",
+    intervalo=configuracion["intervalo"],
+    umbral=configuracion["umbral"],
+    limite=configuracion["max_reinicios"],
+    ventana=configuracion["ventana"],
+  )
+
+  # Se confirma a systemd que ya terminó de arrancar y está listo
+  avisar_a_systemd("READY=1")
+
+  while True:
+    inicio_ciclo = time.monotonic()
+
+    try:
+      ejecutar_un_ciclo(memoria_contenedores, configuracion)
+    except (OSError, http.client.HTTPException) as error:
+      escribir_bitacora("error", error=str(error))
+    
+    # Se avisa al perro vigilante que el ciclo ha TERMINADOOOOOOOO y el proceso sigue VIVO o siiiii!!!!
+    avisar_a_systemd("WATCHDOG=1")
+
+    duracion_ciclo=time.monotonic()-inicio_ciclo
+    tiempo_espera=configuracion["intervalo"]-duracion_ciclo
+    if tiempo_espera > 0:
+      time.sleep(tiempo_espera)
+
+if __name__ == "__main__":
+  main()
