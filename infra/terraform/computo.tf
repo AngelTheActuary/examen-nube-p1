@@ -33,35 +33,37 @@ resource "google_compute_disk" "datos" {
 
 # MÁQUINA VIRTUAL
 
-resource "google_compute_instance" "vm" {
-  name         = "vm-${local.prefijo}"
+resource "google_compute_instance_template" "vm" {
+  name_prefix  = "plantilla-${local.prefijo}-"
   machine_type = "e2-small"
-  zone         = var.zona
+  region       = var.region
   tags         = [local.prefijo]
   labels       = local.etiquetas
 
-  # Praq ue terraform detenga la VM si se requiere
-  allow_stopping_for_update = true
-
-  # Disco de arranque que se instala en UBuntu 24.04 LTS 
-  boot_disk {
-    initialize_params {
-      image = data.google_compute_image.tienda_base.self_link
-      size  = 20
-      type  = "pd-standard"
-    }
+  # Disco de arranque que nace de la imagen propia 
+  disk {
+    boot         = true
+    auto_delete  = true
+    source_image = data.google_compute_image.tienda_base.self_link
+    disk_size_gb = 20
+    disk_type    = "pd-standard"
+    labels       = local.etiquetas
   }
 
   # dico de datos device_name qu eva a definir el enlace que busca cloud-init:
-  attached_disk {
-    source      = google_compute_disk.datos.id
+  disk {
+    boot        = false
+    auto_delete = false
+    source      = google_compute_disk.datos.name
     device_name = "tienda-datos"
   }
 
   # Interfaz de red que está contecatda a una sunred personalizada y access_congi va a solicitar una IP pública 
   network_interface {
     subnetwork = google_compute_subnetwork.subred_examen.id
-    access_config {}
+    access_config {
+      nat_ip = google_compute_address.web.address
+    }
   }
 
   service_account {
@@ -83,14 +85,11 @@ resource "google_compute_instance" "vm" {
 
   # Validación
   lifecycle {
+    create_before_destroy = true
+
     precondition {
       condition     = startswith(var.zona, "${var.region}-")
       error_message = "La zona ${var.zona} NO PERTENECE la REGION ${var.region}. MEJOR USA ESTA ZONA: ${var.region}-a."
-    }
-
-    postcondition {
-      condition     = self.network_interface[0].access_config[0].nat_ip != null && self.network_interface[0].access_config[0].nat_ip != ""
-      error_message = "LA VM de la tienda no tiqne una IP pública"
     }
   }
 

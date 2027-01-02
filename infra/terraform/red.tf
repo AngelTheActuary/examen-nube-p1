@@ -56,3 +56,16 @@ resource "google_compute_firewall" "permitir_iap" {
     ports    = ["22"]
   }
 }
+
+# COMPROBACIONES DE SALUD
+resource "google_compute_firewall" "permitir_salud" {
+  name          = "permitir-salud"
+  network       = google_compute_network.red.name
+  source_ranges = ["35.191.0.0/16", "130.211.0.0/22"]
+  target_tags   = [local.prefijo]
+
+  allow {
+    protocol = "tcp"
+    ports    = [tostring(var.puertos["web"])]
+  }
+}
