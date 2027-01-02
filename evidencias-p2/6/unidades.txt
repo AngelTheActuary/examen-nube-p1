@@ -1,0 +1,29 @@
+VERIFICACION DE LAS UNIDADES
+sin errores
+
+ESTADO NORMAL
+● tienda.service - Tienda y monitoreo con Docker Compose
+     Loaded: loaded (/etc/systemd/system/tienda.service; enabled; preset: enabled)
+     Active: active (exited) since Sat 2027-01-02 05:31:31 UTC; 41min ago
+    Process: 14661 ExecStart=/usr/bin/docker compose up -d --wait --remove-orphans (code=exited, status=0/SUCCESS)
+    Process: 15906 ExecStartPost=/opt/tienda/supervision/avisar.sh systemd tienda.service resolved (code=exited, status=0/SUCCESS)
+   Main PID: 14661 (code=exited, status=0/SUCCESS)
+        CPU: 593ms
+
+Jan 02 05:31:31 tienda-local docker[14675]:  Container tienda-grafana-1  Healthy
+Jan 02 05:31:31 tienda-local avisar.sh[15906]: SE ENVIÓ EL AVISO / CANAL: systemd / NOMBRE: tienda.service / ESTADO: resolved
+Jan 02 05:31:31 tienda-local systemd[1]: Finished tienda.service - Tienda y monitoreo con Docker Compose.
+
+FALLA PROVOCADA
+Job for tienda.service failed because the control process exited with error code.
+See "systemctl status tienda.service" and "journalctl -xeu tienda.service" for details.
+tienda.service: failed
+Jan 02 06:13:30 tienda-local systemd[1]: Starting aviso-falla@tienda.service.service - AVISO DE FALLA PARA LA UNIDAD tienda.service...
+Jan 02 06:13:31 tienda-local avisar.sh[18591]: SE ENVIÓ EL AVISO / CANAL: systemd / NOMBRE: tienda.service / ESTADO: firing
+Jan 02 06:13:31 tienda-local systemd[1]: aviso-falla@tienda.service.service: Deactivated successfully.
+Jan 02 06:13:31 tienda-local systemd[1]: Finished aviso-falla@tienda.service.service - AVISO DE FALLA PARA LA UNIDAD tienda.service.
+{"alerta":"tienda.service","estado":"disparando","hora":"2027-01-02T06:13:31+00:00","cierre":null}
+
+RECUPERACION
+tienda.service: active
+{"alerta":"tienda.service","estado":"resuelto","hora":"2027-01-02T06:13:31+00:00","cierre":"2027-01-02T06:13:44+00:00"}
