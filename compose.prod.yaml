@@ -2,18 +2,30 @@
 # Fecha: 2026-12-30
 # Propósito: Producción e imágenes del registro fijadas por digest sin el build
 
+# En la e2-micro cada revision de salud compite por el procesador: mas paciencia y menos frecuencia
+x-salud: &salud
+  interval: 30s
+  timeout: 15s
+  retries: 3
+  start_period: 300s
+  start_interval: 10s
+
 services:
   catalogo:
     image: ghcr.io/angeltheactuary/tienda-catalogo:1.0.0-84-gebdc1d0@sha256:4e71270a018f3b108b12fa2e5d1c96f03bbb20e11f144dac246e7e8101b9d3d2
+    healthcheck: *salud
 
   web:
     image: ghcr.io/angeltheactuary/tienda-web:1.0.0-84-gebdc1d0@sha256:2d25ffc371153d2055df5a0022c34671c83fadf5bc42512e32608f2e8b6a4730
+    healthcheck: *salud
 
   inventario:
     image: ghcr.io/angeltheactuary/tienda-inventario:1.0.0-84-gebdc1d0@sha256:859930e0b35a4eb22d1658a2015746e4071c7c1920b8332f1e2f0fdbae94d4a4
+    healthcheck: *salud
 
   enrutador:
     image: ghcr.io/angeltheactuary/tienda-enrutador:1.0.0-84-gebdc1d0@sha256:a0adbe4dd89476495d1f591d54cf6088a4cbb779f0eaf61ddab248bb9e4e9abd
+    healthcheck: *salud
 
   prometheus:
     image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
@@ -30,3 +42,4 @@ services:
 # LO AGREGÉ EN 4.2
   grafana:
     image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    healthcheck: *salud
