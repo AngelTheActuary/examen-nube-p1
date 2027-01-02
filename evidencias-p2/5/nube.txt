@@ -33,3 +33,50 @@ tienda-blackbox-1 0.00% 12.05MiB / 32MiB
 tienda-alertmanager-1 0.23% 13.56MiB / 40MiB
 tienda-node-exporter-1 0.00% 13.86MiB / 32MiB
  01:26:39 up 55 min,  0 user,  load average: 6.07, 6.39, 4.97
+
+RESUMEN DEL PLAN (recrear la maquina)
+  # google_compute_instance.vm will be replaced, as requested
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+CONEXION POR IAP Y DISCOS
+maquina: vm-tienda.us-central1-a.c.examen-p2-afvs.internal, origen de la conexion: 35.235.249.248
+status: done
+
+tienda encendida: 5458a9f, puertos en modo nube
+-- lsblk
+NAME    MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+loop0     7:0    0  66.8M  1 loop /snap/core24/2322
+loop1     7:1    0 270.9M  1 loop /snap/google-cloud-cli/533
+loop2     7:2    0  32.5M  1 loop /snap/snapd/28332
+loop3     7:3    0 270.9M  1 loop /snap/google-cloud-cli/535
+sda       8:0    0    20G  0 disk 
+├─sda1    8:1    0    19G  0 part /
+├─sda14   8:14   0     4M  0 part 
+├─sda15   8:15   0   106M  0 part /boot/efi
+└─sda16 259:0    0   913M  0 part /boot
+sdb       8:16   0    10G  0 disk /var/lib/docker/volumes
+                                  /var/lib/tienda
+-- findmnt
+TARGET          SOURCE   FSTYPE OPTIONS
+/var/lib/tienda /dev/sdb ext4   rw,relatime
+-- contenedores
+tienda-web-1 | Up 3 minutes (healthy)
+tienda-inventario-1 | Up 3 minutes (healthy)
+tienda-grafana-1 | Up 3 minutes (healthy)
+tienda-prometheus-1 | Up 3 minutes
+tienda-alertmanager-1 | Up 3 minutes
+tienda-node-exporter-1 | Up 3 minutes
+tienda-enrutador-1 | Up 3 minutes (healthy)
+tienda-blackbox-1 | Up 3 minutes
+tienda-catalogo-1 | Up 3 minutes (healthy)
+-- memoria
+               total        used        free      shared  buff/cache   available
+Mem:            1959         824         438           1         879        1135
+Swap:           1023         261         762
+-- procesador
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0 267460 449072   9924 890644  402  630  5740  7251 1954   23 20 10 39 28  2  0
+ 1  0 267460 459484   9960 888680  206    0  2252   170 1494 1695  9  3 82  6  0  0
+ 0  0 267460 468040   9988 886832   30    0   266    73 1396 1804  4  2 89  4  0  0
+ 0  0 267460 468040   9996 888828   14    0   213     8 1115 1253  2  1 95  2  0  0
