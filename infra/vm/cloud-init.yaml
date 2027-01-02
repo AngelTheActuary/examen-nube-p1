@@ -147,8 +147,11 @@ write_files:
       install -d -o supervisor -g supervisor -m 0755 /var/lib/tienda/metricas
       systemctl enable tienda-supervisor.service
       systemctl restart tienda-supervisor.service || echo "supervisor: no encendió"
+      # Máquina sin datos: si existe un respaldo, lo recupera antes de encender
+      "$repo/supervision/restaurar.sh" --al-nacer || echo "respaldo: no se pudo recuperar"
       systemctl enable tienda.service
       systemctl reload-or-restart tienda.service
+      systemctl enable --now tienda-respaldo.timer
       echo "tienda encendida: $(git rev-parse --short HEAD), puertos en modo $modo"
 
 # INICIO DE UNIDADES estan escritas en la ruta: supervision/empacar-unidades.py 
@@ -176,6 +179,49 @@ write_files:
       PrivateTmp=yes
       ProtectHome=yes
       ProtectSystem=strict
+
+  - path: /etc/systemd/system/tienda-respaldo.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      # Autor: Omega
+      # Fecha: 2027-01-02
+      # Proposito: hacer un respaldo de la tienda; quien decide cuando es tienda-respaldo.timer
+
+      [Unit]
+      Description=Respaldo de los datos de la tienda
+      Wants=network-online.target
+      After=docker.service network-online.target
+      RequiresMountsFor=/var/lib/tienda
+      OnFailure=aviso-falla@%n.service
+
+      [Service]
+      Type=oneshot
+      ExecStart=/opt/tienda/supervision/respaldo.sh
+      # Si esta vez salio bien, cierra el aviso de una falla anterior
+      ExecStartPost=-/opt/tienda/supervision/avisar.sh systemd %n resolved
+      TimeoutStartSec=300
+
+  - path: /etc/systemd/system/tienda-respaldo.timer
+    owner: root:root
+    permissions: "0644"
+    content: |
+      # Autor: Omega
+      # Fecha: 2027-01-02
+      # Proposito: lanzar tienda-respaldo.service cada 15 minutos
+
+      [Unit]
+      Description=Respaldo de la tienda cada 15 minutos
+
+      [Timer]
+      OnCalendar=*:0/15
+      # Si la maquina estaba apagada a esa hora, lo hace al encender
+      Persistent=true
+      # Retraso al azar, para que muchas maquinas no respalden en el mismo segundo
+      RandomizedDelaySec=60
+
+      [Install]
+      WantedBy=timers.target
 
   - path: /etc/systemd/system/tienda-supervisor.service
     owner: root:root

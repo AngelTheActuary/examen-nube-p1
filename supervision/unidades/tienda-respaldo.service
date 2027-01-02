@@ -1,0 +1,17 @@
+# Autor: Omega
+# Fecha: 2027-01-02
+# Proposito: hacer un respaldo de la tienda; quien decide cuando es tienda-respaldo.timer
+
+[Unit]
+Description=Respaldo de los datos de la tienda
+Wants=network-online.target
+After=docker.service network-online.target
+RequiresMountsFor=/var/lib/tienda
+OnFailure=aviso-falla@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tienda/supervision/respaldo.sh
+# Si esta vez salio bien, cierra el aviso de una falla anterior
+ExecStartPost=-/opt/tienda/supervision/avisar.sh systemd %n resolved
+TimeoutStartSec=300

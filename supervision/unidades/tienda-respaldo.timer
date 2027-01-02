@@ -1,0 +1,16 @@
+# Autor: Omega
+# Fecha: 2027-01-02
+# Proposito: lanzar tienda-respaldo.service cada 15 minutos
+
+[Unit]
+Description=Respaldo de la tienda cada 15 minutos
+
+[Timer]
+OnCalendar=*:0/15
+# Si la maquina estaba apagada a esa hora, lo hace al encender
+Persistent=true
+# Retraso al azar, para que muchas maquinas no respalden en el mismo segundo
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

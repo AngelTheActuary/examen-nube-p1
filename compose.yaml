@@ -99,7 +99,10 @@ services:
       - "127.0.0.1:9093:9093"
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
-      - --storage.path=/tmp/alertmanager
+      # Antes vivía en /tmp, que es memoria: al reiniciar perdía los silencios
+      - --storage.path=/alertmanager
+    volumes:
+      - alert-datos:/alertmanager
     # en 3.4 quité el punto volumes:
     #  - ./monitoreo/alertmanager:/etc/alertmanager:ro,z
     configs:
@@ -179,6 +182,7 @@ volumes:
   inv-datos:
   graf-datos:
   enr-datos:
+  alert-datos:
 
 secrets:
   inventario_api_key:
