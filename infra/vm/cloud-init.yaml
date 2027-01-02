@@ -121,8 +121,90 @@ write_files:
         echo "descarga: falló el intento $intento"
         sleep 10
       done
-      docker compose -f compose.yaml -f compose.prod.yaml --profile monitoreo up -d --wait --remove-orphans
+      # Ahora systemd enciende la tienda; recargar aplica solo cambios
+      echo "PROM_BIND=$PROM_BIND" > /etc/tienda/puertos.env
+      systemctl daemon-reload
+      systemctl enable tienda.service
+      systemctl reload-or-restart tienda.service
       echo "tienda encendida: $(git rev-parse --short HEAD), puertos en modo $modo"
+
+# INICIO DE UNIDADES estan escritas en la ruta: supervision/empacar-unidades.py 
+  - path: /etc/systemd/system/aviso-falla@.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+
+      # Autor: Omega
+      # Fecha: 2027-01-01
+      # Propósito: Enviar una alerta al enrutador por el canal systemd cuando falla otra unidad
+
+      [Unit]
+      Description=AVISO DE FALLA PARA LA UNIDAD %i
+      After=docker.service
+
+      [Service]
+      Type=oneshot
+      TimeoutStartSec=90
+      ExecStart=/opt/tienda/supervision/avisar.sh systemd %i firing
+
+      # RESTRICCIONES
+      DynamicUser=yes
+      NoNewPrivileges=yes
+      PrivateTmp=yes
+      ProtectHome=yes
+      ProtectSystem=strict
+
+  - path: /etc/systemd/system/tienda.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      # Autor: Omega
+      # Fecha: 2027-01-01
+      # Propósito: dejar que systemd prenda recargue y apaguqe la tienda de Docker comporse
+
+      [Unit]
+      Description=Tienda y monitoreo con Docker Compose
+      Wants=network-online.target
+      Requires=docker.service
+      After=network-online.target docker.service
+
+
+      # Primero debe estar mostando el disco antes de empezar a levantar
+      RequiresMountsFor=/var/lib/tienda
+      # No va a anecender si no existen los secretos de tienda-ararnque
+      ConditionPathExists=/var/lib/tienda/secretos/grafana_admin
+      # Si la unidad llega a fallar va a mandar la platilla de aviso
+      OnFailure=aviso-falla@%n.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      WorkingDirectory=/opt/tienda
+
+      # Variables base de la tienda
+      EnvironmentFile=/etc/tienda/tienda.env
+      EnvironmentFile=-/etc/tienda/puertos.env
+
+      # Configuración de Compose
+      Environment=HOME=/root
+      Environment=COMPOSE_FILE=compose.yaml:compose.prod.yaml
+      Environment=COMPOSE_PROFILES=monitoreo
+
+      TimeoutStartSec=300
+      TimeoutStopSec=60
+
+      # Aviso de recuperación
+      ExecStart=/usr/bin/docker compose up -d --wait --remove-orphans
+      ExecStartPost=-/opt/tienda/supervision/avisar.sh systemd %n resolved
+
+      # Corre compose para aplicar solo lo cambió
+      ExecReload=/usr/bin/docker compose up -d --wait --remove-orphans
+      ExecStop=/usr/bin/docker compose stop
+
+      [Install]
+      WantedBy=multi-user.target
+
+#FIN DE UNIDADES
 
 runcmd:
   - [/usr/local/sbin/tienda-disco]

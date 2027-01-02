@@ -1,0 +1,20 @@
+
+# Autor: Omega
+# Fecha: 2027-01-01
+# Propósito: Enviar una alerta al enrutador por el canal systemd cuando falla otra unidad
+
+[Unit]
+Description=AVISO DE FALLA PARA LA UNIDAD %i
+After=docker.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=90
+ExecStart=/opt/tienda/supervision/avisar.sh systemd %i firing
+
+# RESTRICCIONES
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict

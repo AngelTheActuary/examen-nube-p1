@@ -1,0 +1,45 @@
+# Autor: Omega
+# Fecha: 2027-01-01
+# Propósito: dejar que systemd prenda recargue y apaguqe la tienda de Docker comporse
+
+[Unit]
+Description=Tienda y monitoreo con Docker Compose
+Wants=network-online.target
+Requires=docker.service
+After=network-online.target docker.service
+
+
+# Primero debe estar mostando el disco antes de empezar a levantar
+RequiresMountsFor=/var/lib/tienda
+# No va a anecender si no existen los secretos de tienda-ararnque
+ConditionPathExists=/var/lib/tienda/secretos/grafana_admin
+# Si la unidad llega a fallar va a mandar la platilla de aviso
+OnFailure=aviso-falla@%n.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/tienda
+
+# Variables base de la tienda
+EnvironmentFile=/etc/tienda/tienda.env
+EnvironmentFile=-/etc/tienda/puertos.env
+
+# Configuración de Compose
+Environment=HOME=/root
+Environment=COMPOSE_FILE=compose.yaml:compose.prod.yaml
+Environment=COMPOSE_PROFILES=monitoreo
+
+TimeoutStartSec=300
+TimeoutStopSec=60
+
+# Aviso de recuperación 
+ExecStart=/usr/bin/docker compose up -d --wait --remove-orphans
+ExecStartPost=-/opt/tienda/supervision/avisar.sh systemd %n resolved
+
+# Corre compose para aplicar solo lo cambió
+ExecReload=/usr/bin/docker compose up -d --wait --remove-orphans
+ExecStop=/usr/bin/docker compose stop
+
+[Install]
+WantedBy=multi-user.target

@@ -42,6 +42,9 @@ services:
     <<: *comunes
     mem_limit: 40m
     image: ${REGISTRO:-ghcr.io/angeltheactuary}/tienda-enrutador:${VERSION:-desarrollo}
+    # Solo accesible dentro de la maquina: aqui reportan systemd y el supervisor
+    ports:
+      - "127.0.0.1:9000:9000"
     volumes:
       - enr-datos:/datos
     networks: [interna]
