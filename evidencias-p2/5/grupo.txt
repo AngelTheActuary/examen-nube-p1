@@ -39,3 +39,14 @@ permitir-ssh-iap  35.235.240.0/20               tcp:22
 permitir-web      MI_IP/32            tcp:8080
 
 reglas abiertas a 0.0.0.0/0: 0
+
+PRUEBA DE AUTORREPARACION
+se detuvo web; el grupo empezo a recrear a los 36 s; sano a los 216 s
+antes:   vm-tienda-ljqq	7389123646743501619	2027-01-01T18:50:04.301-08:00	2027-01-01T18:56:47.035-08:00
+despues: vm-tienda-ljqq	7389123646743501619	2027-01-01T18:50:04.301-08:00	2027-01-01T19:22:09.617-08:00
+operaciones del grupo:
+TYPE                                       TARGET          TIMESTAMP                      STATUS
+compute.instances.repair.recreateInstance  vm-tienda-ljqq  2027-01-01T19:20:45.416-08:00  DONE
+compute.instances.repair.recreateInstance  vm-tienda-ljqq  2027-01-01T18:55:21.889-08:00  DONE
+contenido del disco de datos despues de la falla:
+marca escrita antes de la falla
