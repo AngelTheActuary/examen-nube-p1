@@ -35,7 +35,7 @@ resource "google_compute_disk" "datos" {
 
 resource "google_compute_instance" "vm" {
   name         = "vm-${local.prefijo}"
-  machine_type = "e2-micro"
+  machine_type = "e2-small"
   zone         = var.zona
   tags         = [local.prefijo]
   labels       = local.etiquetas

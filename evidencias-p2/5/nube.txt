@@ -1,0 +1,35 @@
+CAMBIO DE TIPO: e2-micro a e2-small
+Motivo: con 1 GB la maquina usa casi 500 MB de intercambio y pasa de 74 a 92 % del tiempo esperando al disco (columna wa).
+Medicion en la e2-micro:
+tienda-inventario-1 | Up 5 minutes (healthy)
+tienda-web-1 | Up 5 minutes (healthy)
+tienda-grafana-1 | Up 12 minutes (unhealthy)
+tienda-enrutador-1 | Up 12 minutes (healthy)
+tienda-catalogo-1 | Up 12 minutes (healthy)
+tienda-prometheus-1 | Up 31 minutes
+tienda-blackbox-1 | Up 31 minutes
+tienda-alertmanager-1 | Up 31 minutes
+tienda-node-exporter-1 | Up 31 minutes
+-- salud
+200 en 1.221166 s
+-- procesador, 1 minuto
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  4 498640  50756   1684 385616  429  472  3861  2036 1216   15 10  6 36 48  0  0
+ 2  2 509180  68244   1840 383784 1095 1527  2362  1544 1228 1312  6  5  0 89  0  0
+ 8  3 488680  91556   1740 361844  997  525  4911   562 1300 1586  5  5  1 89  0  0
+ 1  5 484280  49484   1684 391380 1512  403  5501   406 1138 1273  7  6 13 74  0  0
+ 0  3 488872  58304   1656 390136 1019 1056  1861  1064 1372 1362  4  3  0 92  0  0
+ 3  0 484168  73512   1612 373972 1069  454  1744   462 1389 1503  6  4  5 85  0  0
+ 0  3 473404  77740   1208 361948 1314   17  3056    20 1456 1468  5  3  3 90  0  0
+-- consumo por contenedor
+tienda-inventario-1 0.20% 15.97MiB / 80MiB
+tienda-web-1 58.77% 16.35MiB / 40MiB
+tienda-grafana-1 9.63% 94.28MiB / 336MiB
+tienda-enrutador-1 0.09% 4.398MiB / 40MiB
+tienda-catalogo-1 0.03% 4.695MiB / 40MiB
+tienda-prometheus-1 0.91% 58.52MiB / 128MiB
+tienda-blackbox-1 0.00% 12.05MiB / 32MiB
+tienda-alertmanager-1 0.23% 13.56MiB / 40MiB
+tienda-node-exporter-1 0.00% 13.86MiB / 32MiB
+ 01:26:39 up 55 min,  0 user,  load average: 6.07, 6.39, 4.97

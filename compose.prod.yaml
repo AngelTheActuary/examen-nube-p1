@@ -2,7 +2,7 @@
 # Fecha: 2026-12-30
 # Propósito: Producción e imágenes del registro fijadas por digest sin el build
 
-# En la e2-micro cada revision de salud compite por el procesador: mas paciencia y menos frecuencia
+# Con disco pd-standard las revisiones de salud pueden tardar: mas paciencia y menos frecuencia
 x-salud: &salud
   interval: 30s
   timeout: 15s
