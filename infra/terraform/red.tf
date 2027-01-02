@@ -43,3 +43,16 @@ check "firewall_cerrado" {
     error_message = "Una regla de firewall admite 0.0.0.0/0. Restringe source_ranges a var.mi_ip_cidr."
   }
 }
+
+# SSH solo por el tunel de IAP: 35.235.240.0/20 es el rango fijo de Google para ese servicio
+resource "google_compute_firewall" "permitir_iap" {
+  name          = "permitir-ssh-iap"
+  network       = google_compute_network.red.name
+  source_ranges = ["35.235.240.0/20"]
+  target_tags   = [local.prefijo]
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+}

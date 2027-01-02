@@ -7,7 +7,7 @@ locals {
 
   etiquetas = {
     sistema    = local.prefijo
-    examen     = "p1"
+    examen     = "p2"
     gestionado = "terraform"
   }
 

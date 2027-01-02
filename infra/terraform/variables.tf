@@ -39,25 +39,11 @@ variable "correo_alertas" {
   }
 }
 
-variable "repo_url" {
-  type        = string
-  description = "URL HTTPS del repositorio que clona la maquina al arrancar"
-  default     = "https://github.com/AngelTheActuary/examen-nube-p1.git"
-}
-
-variable "repo_ref" {
-  type        = string
-  description = "Rama o etiqueta del repositorio que se despliega"
-  default     = "main"
-}
-
 variable "puertos" {
   type        = map(number)
   description = "Puertos TCP abiertos solo para mi_ip_cidr, por nombre de servicio"
   default = {
-    ssh        = 22
-    web        = 8080
-    prometheus = 9090
+    web = 8080
   }
 }
 

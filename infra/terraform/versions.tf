@@ -13,8 +13,8 @@ terraform {
   }
 
   backend "gcs" {
-    bucket = "examen-p1-omega1215-tfstate"
-    prefix = "examen/p1"
+    bucket = "examen-p2-afvs-tfstate"
+    prefix = "examen/p2"
   }
 }
 
@@ -24,6 +24,6 @@ provider "google" {
   zone    = var.zona
 
   default_labels = {
-    examen = "p1"
+    examen = "p2"
   }
 }

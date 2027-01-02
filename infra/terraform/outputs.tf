@@ -1,23 +1,27 @@
-# Autor: OMEGA
-# Fecha: 2026-12-15
-# Proposito: salidas: IP, URLs y comando SSH
 
+# Autor: Omega
+# Fecha: 2027-12-01
+# Proposito: POner la IP, la URL de la tienda y los comandos de acceso por tunel IAP hacia la VM, grafana y prometheius
+
+# DATOS PARA ACCEDER A LA APLICACIÓN WEB
 output "ip_publica" {
-  description = "IP publica efimera de vm-tienda"
+  description = "IP publica efimera asignada a vm-tienda"
   value       = google_compute_instance.vm.network_interface[0].access_config[0].nat_ip
 }
 
 output "url_web" {
-  description = "URL de la tienda"
+  description = "URL publica de la tienda"
   value       = "http://${google_compute_instance.vm.network_interface[0].access_config[0].nat_ip}:${var.puertos["web"]}"
 }
 
-output "url_prometheus" {
-  description = "URL de Prometheus"
-  value       = "http://${google_compute_instance.vm.network_interface[0].access_config[0].nat_ip}:${var.puertos["prometheus"]}"
-}
+# Comandos de conexión
 
 output "comando_ssh" {
-  description = "Comando para entrar por SSH a la VM"
-  value       = "gcloud compute ssh vm-tienda --zone ${var.zona} --project ${var.proyecto}"
+  description = "Comando para entrar por SSH a la VM usando el tunel de IAP"
+  value       = "gcloud compute ssh ${google_compute_instance.vm.name} --zone ${var.zona} --project ${var.proyecto} --tunnel-through-iap"
+}
+
+output "comando_tunel" {
+  description = "Abre Grafana en localhost:13000 y Prometheus en localhost:19090"
+  value       = "gcloud compute ssh ${google_compute_instance.vm.name} --zone ${var.zona} --project ${var.proyecto} --tunnel-through-iap -- -N -L 13000:127.0.0.1:3000 -L 19090:127.0.0.1:9090"
 }
